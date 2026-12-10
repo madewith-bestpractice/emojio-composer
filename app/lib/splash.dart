@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
-/// Boot splash: the Emojio emblem tiled across the brand-yellow field with a
+/// Boot splash: the Emojio emblem tiled across the brand-teal field with a
 /// gentle breathing animation. Shown while voices load. (The native launch
-/// screen — solid yellow + centered logo — sits behind this for the instant
+/// screen — solid teal + centered logo — sits behind this for the instant
 /// before Flutter's first frame.)
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,7 +12,6 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  static const _brandYellow = Color(0xFFFFF696);
   late final AnimationController _c;
 
   @override
@@ -30,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _brandYellow,
+      backgroundColor: Toy.brand,
       body: LayoutBuilder(
         builder: (context, con) {
           const target = 104.0;

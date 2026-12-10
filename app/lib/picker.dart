@@ -20,7 +20,7 @@ Future<String?> showEmojiPicker(
   return showModalBottomSheet<String>(
     context: context,
     anchorPoint: foldAnchor(context),
-    backgroundColor: _brandYellow,
+    backgroundColor: Toy.brand,
     showDragHandle: true,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
@@ -36,9 +36,8 @@ const double _gridPad = 16;
 const double _gridSpacing = 10;
 const double _gridMaxExtent = 60;
 
-// Brand yellow + the boot-splash's tiled emblem, so the picker reads as part of
+// Brand teal + the boot-splash's tiled emblem, so the picker reads as part of
 // the toy world and the space below a short category isn't blank white.
-const Color _brandYellow = Color(0xFFFFF696);
 
 class _SplashField extends StatelessWidget {
   const _SplashField();

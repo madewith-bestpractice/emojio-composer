@@ -13,6 +13,9 @@ class Toy {
   static const green = Color(0xFF4CAF50);
   static const red = Color(0xFFF44336);
   static const purple = Color(0xFFAB47BC);
+  // The app icon's teal (the middle of its gradient): launch screen, boot
+  // splash and emoji picker. Keep in step with flutter_native_splash in pubspec.
+  static const brand = Color(0xFF1BD8B0);
 
   static const font = 'PressStart2P';
 
