@@ -89,11 +89,10 @@ flutter_launcher_icons:
     image_path: "assets/branding/app_icon.png"
 
 # Native launch screen: `dart run flutter_native_splash:create`
-# Brand yellow with the notes logo centred (the new icon's bright square would
-# sit oddly on it); the in-app splash, the same logo tiled on the same yellow,
-# follows during boot.
+# The icon teal with the notes logo centred; the in-app splash, the same logo
+# tiled on the same teal, follows during boot.
 flutter_native_splash:
-  color: "#fff696"
+  color: "#1bd8b0" # Toy.brand, the icon teal
   image: "assets/branding/logo.png"
   ios: true
   android: false # Android keeps its own launch screen
