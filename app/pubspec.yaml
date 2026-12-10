@@ -76,8 +76,9 @@ flutter_launcher_icons:
   # padded transparent logo rather than the full-bleed square. logo.png already
   # carries its own padding; the default 16% inset on top of it would shrink the
   # notes to ~50% of the visible area vs 68% on the store listing, so trim it.
-  # Nov 2026 icon: the yellow gradient behind the beamed notes (icon_bg.png is
-  # the background of app_icon.png on its own).
+  # Dec 2026 icon: navy notes with smiling faces on a teal gradient. icon_bg.png
+  # is that gradient alone and logo.png the notes alone, both split out of
+  # app_icon.png.
   adaptive_icon_background: "assets/branding/icon_bg.png"
   adaptive_icon_foreground: "assets/branding/logo.png"
   adaptive_icon_foreground_inset: 5
