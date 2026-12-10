@@ -78,7 +78,7 @@ def build(name, spec, frames):
             subline = f.get("subline_mac", subline)
         text = {"eyebrow": f["eyebrow"], "headline": f["headline"], "subline": subline}
         lint(spec["store"], frame, text)
-        src = RAW / spec["raw"] / f"{frame}.png"
+        src = RAW / spec["raw"] / f"{f.get('capture', frame)}.png"
         if not src.exists():
             sys.exit(f"{name}: no capture for {frame} at {src}")
         im = Image.open(src).convert("RGB")

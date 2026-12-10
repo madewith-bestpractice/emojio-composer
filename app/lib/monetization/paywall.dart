@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../layout.dart';
 import '../theme.dart';
@@ -19,6 +20,10 @@ import 'trial.dart';
 /// because a child tapped a locked sticker.
 const kTermsUrl = 'https://emojio-composer.madewithbestpractice.com/terms';
 const kPrivacyUrl = 'https://emojio-composer.madewithbestpractice.com/privacy';
+
+/// Emojio's App Store id, which [InAppReview.openStoreListing] needs on iOS
+/// and macOS to open the review page (Play finds the app by package name).
+const kAppStoreId = '6789785325';
 
 class UnlockSheet extends StatefulWidget {
   final PurchaseManager purchases;
@@ -92,10 +97,27 @@ class _UnlockSheetState extends State<UnlockSheet> {
           onPressed: _p.restore,
         );
 
-  /// Terms and Privacy, opened in the browser.
+  /// Opens Emojio's store page at its ratings, whenever someone wants to
+  /// leave one. The automatic prompt (see ReviewPrompt) asks at most once a
+  /// version and the OS may not show it, so this is the always-there way in.
+  Widget _rateLink() => TextButton(
+    onPressed: () =>
+        InAppReview.instance.openStoreListing(appStoreId: kAppStoreId),
+    child: const Text(
+      'Rate Emojio',
+      style: TextStyle(
+        fontSize: 12,
+        color: Colors.black54,
+        decoration: TextDecoration.underline,
+      ),
+    ),
+  );
+
+  /// Terms and Privacy, opened in the browser, and Rate Emojio.
   Widget _legal() => Wrap(
     alignment: WrapAlignment.center,
     children: [
+      _rateLink(),
       for (final (label, url) in const [
         ('Terms of Use', kTermsUrl),
         ('Privacy Policy', kPrivacyUrl),
@@ -147,7 +169,9 @@ class _UnlockSheetState extends State<UnlockSheet> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.black54),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 6),
+          _rateLink(),
+          const SizedBox(height: 12),
           TextButton(
             onPressed: widget.onClose,
             child: Text('Done', style: Toy.label(9)),

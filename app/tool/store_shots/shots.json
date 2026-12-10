@@ -1,5 +1,5 @@
 {
-  "about": "Store screenshot sets for Emojio: which raw capture goes in which store slot, in upload order, with its caption. Raw captures come from the simulator with the debug-only EMOJIO_DEMO hook (lib/store_demo.dart; see capture.sh). build.py frames and lints them. Captions follow the 2026-10 ASO pass.",
+  "about": "Store screenshot sets for Emojio: which raw capture goes in which store slot, in upload order, with its caption. Raw captures come from the simulator with the debug-only EMOJIO_DEMO hook (lib/store_demo.dart; see capture.sh). build.py frames and lints them. Captions follow the 2026-10 ASO pass. The *-ppo / *-exp sets are the Dec 2026 family-first treatment (store/aso-2026-12.md) for an App Store Product Page Optimization test and a Play store listing experiment; a frame's \"capture\" names the raw capture it reuses.",
   "frames": {
     "play": {
       "eyebrow": "EMOJI MUSIC",
@@ -34,6 +34,31 @@
       "subline_play": "Play soft or loud with a stylus",
       "premium": true,
       "subline_mac": "Play live, record into the grid, sync to MIDI clock"
+    },
+    "play_a": {
+      "capture": "play",
+      "eyebrow": "EMOJI MUSIC",
+      "headline": "Make a song in <b>10 seconds</b>",
+      "subline": "Tap Random, press Play, listen"
+    },
+    "compose_a": {
+      "capture": "compose",
+      "eyebrow": "NO MUSIC READING",
+      "headline": "Pick an emoji. <b>That's a note.</b>",
+      "subline": "Tap a frog, a dog or a drum to place it"
+    },
+    "library_a": {
+      "capture": "library",
+      "eyebrow": "SAVE &amp; SHARE",
+      "headline": "Save it. <b>Send it to the family.</b>",
+      "subline": "Anyone can play it from a link"
+    },
+    "midi_mac": {
+      "capture": "midi",
+      "eyebrow": "MIDI OUT",
+      "headline": "Paint a pattern, <b>drive your synths</b>",
+      "subline": "Notes and 24 PPQN clock out, or follow your MIDI clock",
+      "premium": true
     }
   },
   "sets": {
@@ -111,8 +136,74 @@
         1800
       ],
       "frames": [
-        "play",
+        "midi_mac",
         "compose",
+        "play",
+        "picker",
+        "export"
+      ]
+    },
+    "appstore-iphone-ppo": {
+      "store": "appstore",
+      "raw": "iphone",
+      "size": [
+        1320,
+        2868
+      ],
+      "frames": [
+        "play_a",
+        "compose_a",
+        "library_a",
+        "picker",
+        "export",
+        "midi"
+      ]
+    },
+    "appstore-ipad-ppo": {
+      "store": "appstore",
+      "raw": "ipad",
+      "size": [
+        2064,
+        2752
+      ],
+      "frames": [
+        "play_a",
+        "compose_a",
+        "library_a",
+        "picker",
+        "export",
+        "midi"
+      ]
+    },
+    "play-phone-exp": {
+      "store": "play",
+      "raw": "iphone",
+      "size": [
+        1440,
+        2560
+      ],
+      "crop_top": 0.065,
+      "frames": [
+        "play_a",
+        "compose_a",
+        "library_a",
+        "picker",
+        "export",
+        "midi"
+      ]
+    },
+    "play-tablet-exp": {
+      "store": "play",
+      "raw": "ipad",
+      "size": [
+        1920,
+        2560
+      ],
+      "crop_top": 0.018,
+      "frames": [
+        "play_a",
+        "compose_a",
+        "library_a",
         "picker",
         "export",
         "midi"

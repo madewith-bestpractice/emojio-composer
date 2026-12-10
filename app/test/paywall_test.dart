@@ -51,6 +51,7 @@ void main() {
       expect(text('Restore Purchase'), findsOneWidget);
       expect(text('Terms of Use'), findsOneWidget);
       expect(text('Privacy Policy'), findsOneWidget);
+      expect(text('Rate Emojio'), findsOneWidget);
     },
   );
 
@@ -152,6 +153,7 @@ void main() {
     await open(tester, p);
     expect(text('YOU HAVE PREMIUM'), findsOneWidget);
     expect(text('Restore Purchase'), findsOneWidget);
+    expect(text('Rate Emojio'), findsOneWidget);
     expect(text('Get Premium'), findsNothing);
     await tester.tap(text('Done'));
     expect(closes, 1);

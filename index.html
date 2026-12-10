@@ -1432,7 +1432,7 @@
                 <li><span class="fi" aria-hidden="true">✏️</span> Apple Pencil or stylus pressure sets each note’s volume — Premium</li>
             </ul>
             <div class="store-badges">
-                <a class="badge-apple" id="getAppBtn" href="https://apps.apple.com/us/app/emojio-emoji-music-maker/id6789785325"
+                <a class="badge-apple" id="getAppBtn" href="https://apps.apple.com/us/app/emojio-emoji-music-maker/id6789785325?pt=129027206&amp;ct=emojio-web&amp;mt=8"
                    target="_blank" rel="noopener" aria-label="Download Emojio on the App Store">
                     <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us"
                          alt="Download on the App Store">
@@ -3593,7 +3593,7 @@
                 showToast("Audio engine not loaded.", "error");
                 return;
             }
-            if (state.isPlaying) stopPlayback();
+            if (state.isPlaying) stopPlayback({ offerApp: false });
 
             setExportingUI(true);
 
@@ -3651,9 +3651,42 @@
         const getAppBadge = document.getElementById('getAppBadge');
         const appModal = document.getElementById('appModal');
         const closeAppModalBtn = document.getElementById('closeAppModalBtn');
-        function openAppModal() { appModal.classList.remove('hidden'); }
+        const appModalTitle = document.getElementById('appModalTitle');
+        const getAppBtn = document.getElementById('getAppBtn');
+        const getAppBtnPlay = document.getElementById('getAppBtnPlay');
+        const APP_TITLE_DEFAULT = appModalTitle.textContent;
+        // Each way into the modal tags its store links, so App Store Connect
+        // (campaign "ct") and Play (utm_medium) can tell which one sends installs.
+        const APP_STORE_BASE = 'https://apps.apple.com/us/app/emojio-emoji-music-maker/id6789785325?pt=129027206&mt=8&ct=';
+        const PLAY_BASE = 'https://play.google.com/store/apps/details?id=com.madewithbestpractice.emojio&listing=web&referrer=utm_source%3Demojio-web%26utm_medium%3D';
+        function openAppModal(source = 'badge', title = APP_TITLE_DEFAULT) {
+            appModalTitle.textContent = title;
+            getAppBtn.href = APP_STORE_BASE + (source === 'badge' ? 'emojio-web' : 'emojio-web-' + source);
+            getAppBtnPlay.href = PLAY_BASE + (source === 'badge' ? 'app-modal' : source);
+            appModal.classList.remove('hidden');
+        }
         function closeAppModal() { appModal.classList.add('hidden'); }
         getAppBadge.addEventListener('click', (e) => { e.preventDefault(); openAppModal(); });
+
+        // After someone plays a real song all the way through twice and stops,
+        // offer the app once per browser: a moment they've enjoyed it, never
+        // mid-song and never during an export. Mirrors the app's own rule for
+        // asking for a rating (8+ notes, 2 full loops).
+        const APP_OFFER_KEY = 'emojio-app-offer-v1';
+        const APP_OFFER_MIN_NOTES = 8;
+        const APP_OFFER_MIN_LOOPS = 2;
+        function maybeOfferApp(stepsPlayed) {
+            if (exporting) return;
+            if (state.notes.length < APP_OFFER_MIN_NOTES) return;
+            if (stepsPlayed < APP_OFFER_MIN_LOOPS * GRID_COLS) return;
+            try {
+                if (localStorage.getItem(APP_OFFER_KEY)) return;
+                localStorage.setItem(APP_OFFER_KEY, String(Date.now()));
+            } catch (_) {
+                return; // no storage: we couldn't remember a "no", so don't ask
+            }
+            openAppModal('song-offer', 'Love this song? Keep making music in the app');
+        }
         closeAppModalBtn.addEventListener('click', closeAppModal);
         // Tap the dim backdrop or press Esc to dismiss.
         appModal.addEventListener('click', (e) => { if (e.target === appModal) closeAppModal(); });
@@ -3942,7 +3975,8 @@
         });
         // Shared by the Play button and export (which drives the transport itself
         // to bounce a fixed number of loops rather than toggling indefinitely).
-        function stopPlayback() {
+        function stopPlayback({ offerApp = true } = {}) {
+            const stepsPlayed = transportStep;
             state.isPlaying = false;
             Tone.Transport.stop();
             playIcon.src = getEmojiUrl('▶️');
@@ -3950,6 +3984,7 @@
             playToggle.classList.remove('playing');
             state.currentStep = -1;
             markDirty();
+            if (offerApp) maybeOfferApp(stepsPlayed);
         }
         function startPlayback() {
             state.isPlaying = true;
