@@ -1188,112 +1188,61 @@
     },
     "buzz": {
       "type": "oneshot",
-      "volumeDb": -16,
+      "volumeDb": 0,
       "zones": [
         {
-          "midi": 42,
-          "note": "F#2",
-          "file": "buzz_042.ogg",
-          "durSec": 0.456,
-          "startSec": 0.02725
+          "midi": 39,
+          "note": "D#2",
+          "file": "buzz_039.ogg",
+          "durSec": 0.75
         },
         {
-          "midi": 45,
-          "note": "A2",
-          "file": "buzz_045.ogg",
-          "durSec": 0.453,
-          "startSec": 0.02732
+          "midi": 43,
+          "note": "G2",
+          "file": "buzz_043.ogg",
+          "durSec": 0.75
         },
         {
-          "midi": 48,
-          "note": "C3",
-          "file": "buzz_048.ogg",
-          "durSec": 0.455,
-          "startSec": 0.0273
+          "midi": 47,
+          "note": "B2",
+          "file": "buzz_047.ogg",
+          "durSec": 0.75
         },
         {
           "midi": 51,
           "note": "D#3",
           "file": "buzz_051.ogg",
-          "durSec": 0.456,
-          "startSec": 0.0273
+          "durSec": 0.75
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "buzz_054.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02719
+          "midi": 55,
+          "note": "G3",
+          "file": "buzz_055.ogg",
+          "durSec": 0.75
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "buzz_057.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02719
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "buzz_060.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02712
+          "midi": 59,
+          "note": "B3",
+          "file": "buzz_059.ogg",
+          "durSec": 0.75
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "buzz_063.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02716
+          "durSec": 0.75
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "buzz_066.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02712
+          "midi": 67,
+          "note": "G4",
+          "file": "buzz_067.ogg",
+          "durSec": 0.75
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "buzz_069.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02714
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "buzz_072.ogg",
-          "durSec": 0.456,
-          "startSec": 0.02707
-        },
-        {
-          "midi": 75,
-          "note": "D#5",
-          "file": "buzz_075.ogg",
-          "durSec": 0.455,
-          "startSec": 0.0271
-        },
-        {
-          "midi": 78,
-          "note": "F#5",
-          "file": "buzz_078.ogg",
-          "durSec": 0.456,
-          "startSec": 0.02707
-        },
-        {
-          "midi": 81,
-          "note": "A5",
-          "file": "buzz_081.ogg",
-          "durSec": 0.456,
-          "startSec": 0.02682
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "buzz_084.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02705
+          "midi": 71,
+          "note": "B4",
+          "file": "buzz_071.ogg",
+          "durSec": 0.75
         }
       ]
     },
@@ -1445,265 +1394,121 @@
     },
     "cat": {
       "type": "oneshot",
-      "volumeDb": -6,
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 42,
-          "note": "F#2",
-          "file": "cat_042.ogg",
-          "durSec": 0.576,
-          "startSec": 0.03109
-        },
-        {
-          "midi": 45,
-          "note": "A2",
-          "file": "cat_045.ogg",
-          "durSec": 0.585,
-          "startSec": 0.03059
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "cat_048.ogg",
-          "durSec": 0.604,
-          "startSec": 0.03029
-        },
         {
           "midi": 51,
           "note": "D#3",
           "file": "cat_051.ogg",
-          "durSec": 0.611,
-          "startSec": 0.03
+          "durSec": 0.68
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "cat_054.ogg",
-          "durSec": 0.615,
-          "startSec": 0.0297
+          "midi": 55,
+          "note": "G3",
+          "file": "cat_055.ogg",
+          "durSec": 0.68
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "cat_057.ogg",
-          "durSec": 0.649,
-          "startSec": 0.02943
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "cat_060.ogg",
-          "durSec": 0.649,
-          "startSec": 0.02923
+          "midi": 59,
+          "note": "B3",
+          "file": "cat_059.ogg",
+          "durSec": 0.68
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "cat_063.ogg",
-          "durSec": 0.644,
-          "startSec": 0.02857
+          "durSec": 0.68
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "cat_066.ogg",
-          "durSec": 0.653,
-          "startSec": 0.0285
+          "midi": 67,
+          "note": "G4",
+          "file": "cat_067.ogg",
+          "durSec": 0.68
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "cat_069.ogg",
-          "durSec": 0.67,
-          "startSec": 0.02843
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "cat_072.ogg",
-          "durSec": 0.683,
-          "startSec": 0.02839
+          "midi": 71,
+          "note": "B4",
+          "file": "cat_071.ogg",
+          "durSec": 0.68
         },
         {
           "midi": 75,
           "note": "D#5",
           "file": "cat_075.ogg",
-          "durSec": 0.696,
-          "startSec": 0.02827
+          "durSec": 0.68
         },
         {
-          "midi": 78,
-          "note": "F#5",
-          "file": "cat_078.ogg",
-          "durSec": 0.699,
-          "startSec": 0.02816
+          "midi": 79,
+          "note": "G5",
+          "file": "cat_079.ogg",
+          "durSec": 0.68
         },
         {
-          "midi": 81,
-          "note": "A5",
-          "file": "cat_081.ogg",
-          "durSec": 0.688,
-          "startSec": 0.02821
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "cat_084.ogg",
-          "durSec": 0.673,
-          "startSec": 0.02823
-        },
-        {
-          "midi": 87,
-          "note": "D#6",
-          "file": "cat_087.ogg",
-          "durSec": 0.652,
-          "startSec": 0.02855
-        },
-        {
-          "midi": 90,
-          "note": "F#6",
-          "file": "cat_090.ogg",
-          "durSec": 0.633,
-          "startSec": 0.02848
+          "midi": 83,
+          "note": "B5",
+          "file": "cat_083.ogg",
+          "durSec": 0.68
         }
       ]
     },
     "chirp": {
       "type": "oneshot",
-      "volumeDb": -5,
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 42,
-          "note": "F#2",
-          "file": "chirp_042.ogg",
-          "durSec": 0.137,
-          "startSec": 0.02539
-        },
-        {
-          "midi": 45,
-          "note": "A2",
-          "file": "chirp_045.ogg",
-          "durSec": 0.138,
-          "startSec": 0.01945
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "chirp_048.ogg",
-          "durSec": 0.138,
-          "startSec": 0.01963
-        },
-        {
-          "midi": 51,
-          "note": "D#3",
-          "file": "chirp_051.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02537
-        },
-        {
-          "midi": 54,
-          "note": "F#3",
-          "file": "chirp_054.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02533
-        },
-        {
-          "midi": 57,
-          "note": "A3",
-          "file": "chirp_057.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02533
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "chirp_060.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02533
-        },
-        {
-          "midi": 63,
-          "note": "D#4",
-          "file": "chirp_063.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02403
-        },
-        {
-          "midi": 66,
-          "note": "F#4",
-          "file": "chirp_066.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02535
-        },
-        {
-          "midi": 69,
-          "note": "A4",
-          "file": "chirp_069.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02535
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "chirp_072.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02533
-        },
         {
           "midi": 75,
           "note": "D#5",
           "file": "chirp_075.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02483
+          "durSec": 0.3
         },
         {
-          "midi": 78,
-          "note": "F#5",
-          "file": "chirp_078.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02533
+          "midi": 79,
+          "note": "G5",
+          "file": "chirp_079.ogg",
+          "durSec": 0.3
         },
         {
-          "midi": 81,
-          "note": "A5",
-          "file": "chirp_081.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02478
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "chirp_084.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02347
+          "midi": 83,
+          "note": "B5",
+          "file": "chirp_083.ogg",
+          "durSec": 0.3
         },
         {
           "midi": 87,
           "note": "D#6",
           "file": "chirp_087.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02412
+          "durSec": 0.3
         },
         {
-          "midi": 90,
-          "note": "F#6",
-          "file": "chirp_090.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02474
+          "midi": 91,
+          "note": "G6",
+          "file": "chirp_091.ogg",
+          "durSec": 0.3
         },
         {
-          "midi": 93,
-          "note": "A6",
-          "file": "chirp_093.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02412
+          "midi": 95,
+          "note": "B6",
+          "file": "chirp_095.ogg",
+          "durSec": 0.3
         },
         {
-          "midi": 96,
-          "note": "C7",
-          "file": "chirp_096.ogg",
-          "durSec": 0.138,
-          "startSec": 0.02351
+          "midi": 99,
+          "note": "D#7",
+          "file": "chirp_099.ogg",
+          "durSec": 0.3
+        },
+        {
+          "midi": 103,
+          "note": "G7",
+          "file": "chirp_103.ogg",
+          "durSec": 0.3
+        },
+        {
+          "midi": 107,
+          "note": "B7",
+          "file": "chirp_107.ogg",
+          "durSec": 0.3
         }
       ]
     },
@@ -2195,126 +2000,61 @@
     },
     "dog": {
       "type": "oneshot",
-      "volumeDb": -4,
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 42,
-          "note": "F#2",
-          "file": "dog_042.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02626
-        },
-        {
-          "midi": 45,
-          "note": "A2",
-          "file": "dog_045.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02587
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "dog_048.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02578
-        },
         {
           "midi": 51,
           "note": "D#3",
           "file": "dog_051.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02592
+          "durSec": 0.24
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "dog_054.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02605
+          "midi": 55,
+          "note": "G3",
+          "file": "dog_055.ogg",
+          "durSec": 0.24
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "dog_057.ogg",
-          "durSec": 0.149,
-          "startSec": 0.0258
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "dog_060.ogg",
-          "durSec": 0.149,
-          "startSec": 0.02521
+          "midi": 59,
+          "note": "B3",
+          "file": "dog_059.ogg",
+          "durSec": 0.24
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "dog_063.ogg",
-          "durSec": 0.148,
-          "startSec": 0.02526
+          "durSec": 0.24
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "dog_066.ogg",
-          "durSec": 0.147,
-          "startSec": 0.02469
+          "midi": 67,
+          "note": "G4",
+          "file": "dog_067.ogg",
+          "durSec": 0.24
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "dog_069.ogg",
-          "durSec": 0.144,
-          "startSec": 0.02383
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "dog_072.ogg",
-          "durSec": 0.14,
-          "startSec": 0.02503
+          "midi": 71,
+          "note": "B4",
+          "file": "dog_071.ogg",
+          "durSec": 0.24
         },
         {
           "midi": 75,
           "note": "D#5",
           "file": "dog_075.ogg",
-          "durSec": 0.127,
-          "startSec": 0.02569
+          "durSec": 0.24
         },
         {
-          "midi": 78,
-          "note": "F#5",
-          "file": "dog_078.ogg",
-          "durSec": 0.115,
-          "startSec": 0.02549
+          "midi": 79,
+          "note": "G5",
+          "file": "dog_079.ogg",
+          "durSec": 0.24
         },
         {
-          "midi": 81,
-          "note": "A5",
-          "file": "dog_081.ogg",
-          "durSec": 0.104,
-          "startSec": 0.02569
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "dog_084.ogg",
-          "durSec": 0.094,
-          "startSec": 0.02594
-        },
-        {
-          "midi": 87,
-          "note": "D#6",
-          "file": "dog_087.ogg",
-          "durSec": 0.088,
-          "startSec": 0.02569
-        },
-        {
-          "midi": 90,
-          "note": "F#6",
-          "file": "dog_090.ogg",
-          "durSec": 0.084,
-          "startSec": 0.02567
+          "midi": 83,
+          "note": "B5",
+          "file": "dog_083.ogg",
+          "durSec": 0.24
         }
       ]
     },
@@ -3377,112 +3117,61 @@
     },
     "hiss": {
       "type": "oneshot",
-      "volumeDb": -16,
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 42,
-          "note": "F#2",
-          "file": "hiss_042.ogg",
-          "durSec": 0.451,
-          "startSec": 0.03056
-        },
-        {
-          "midi": 45,
-          "note": "A2",
-          "file": "hiss_045.ogg",
-          "durSec": 0.452,
-          "startSec": 0.02973
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "hiss_048.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02905
-        },
         {
           "midi": 51,
           "note": "D#3",
           "file": "hiss_051.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02846
+          "durSec": 0.7
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "hiss_054.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02796
+          "midi": 55,
+          "note": "G3",
+          "file": "hiss_055.ogg",
+          "durSec": 0.7
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "hiss_057.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02755
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "hiss_060.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02721
+          "midi": 59,
+          "note": "B3",
+          "file": "hiss_059.ogg",
+          "durSec": 0.7
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "hiss_063.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02691
+          "durSec": 0.7
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "hiss_066.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02666
+          "midi": 67,
+          "note": "G4",
+          "file": "hiss_067.ogg",
+          "durSec": 0.7
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "hiss_069.ogg",
-          "durSec": 0.455,
-          "startSec": 0.02646
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "hiss_072.ogg",
-          "durSec": 0.455,
-          "startSec": 0.0263
+          "midi": 71,
+          "note": "B4",
+          "file": "hiss_071.ogg",
+          "durSec": 0.7
         },
         {
           "midi": 75,
           "note": "D#5",
           "file": "hiss_075.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02696
+          "durSec": 0.7
         },
         {
-          "midi": 78,
-          "note": "F#5",
-          "file": "hiss_078.ogg",
-          "durSec": 0.457,
-          "startSec": 0.02671
+          "midi": 79,
+          "note": "G5",
+          "file": "hiss_079.ogg",
+          "durSec": 0.7
         },
         {
-          "midi": 81,
-          "note": "A5",
-          "file": "hiss_081.ogg",
-          "durSec": 0.454,
-          "startSec": 0.02651
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "hiss_084.ogg",
-          "durSec": 0.451,
-          "startSec": 0.02678
+          "midi": 83,
+          "note": "B5",
+          "file": "hiss_083.ogg",
+          "durSec": 0.7
         }
       ]
     },
@@ -3612,119 +3301,64 @@
       ]
     },
     "howl": {
-      "type": "sustain",
-      "volumeDb": -7,
+      "type": "oneshot",
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 42,
-          "note": "F#2",
-          "file": "howl_042.ogg",
-          "durSec": 2.174,
-          "startSec": 0.03369
-        },
-        {
-          "midi": 45,
-          "note": "A2",
-          "file": "howl_045.ogg",
-          "durSec": 2.174,
-          "startSec": 0.03285
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "howl_048.ogg",
-          "durSec": 2.182,
-          "startSec": 0.03215
-        },
         {
           "midi": 51,
           "note": "D#3",
           "file": "howl_051.ogg",
-          "durSec": 2.172,
-          "startSec": 0.03159
+          "durSec": 1.9
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "howl_054.ogg",
-          "durSec": 2.186,
-          "startSec": 0.03111
+          "midi": 55,
+          "note": "G3",
+          "file": "howl_055.ogg",
+          "durSec": 1.9
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "howl_057.ogg",
-          "durSec": 2.18,
-          "startSec": 0.03072
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "howl_060.ogg",
-          "durSec": 2.168,
-          "startSec": 0.03038
+          "midi": 59,
+          "note": "B3",
+          "file": "howl_059.ogg",
+          "durSec": 1.9
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "howl_063.ogg",
-          "durSec": 2.177,
-          "startSec": 0.03013
+          "durSec": 1.9
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "howl_066.ogg",
-          "durSec": 2.193,
-          "startSec": 0.02995
+          "midi": 67,
+          "note": "G4",
+          "file": "howl_067.ogg",
+          "durSec": 1.9
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "howl_069.ogg",
-          "durSec": 2.19,
-          "startSec": 0.02993
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "howl_072.ogg",
-          "durSec": 2.177,
-          "startSec": 0.03063
+          "midi": 71,
+          "note": "B4",
+          "file": "howl_071.ogg",
+          "durSec": 1.9
         },
         {
           "midi": 75,
           "note": "D#5",
           "file": "howl_075.ogg",
-          "durSec": 2.161,
-          "startSec": 0.03045
+          "durSec": 1.9
         },
         {
-          "midi": 78,
-          "note": "F#5",
-          "file": "howl_078.ogg",
-          "durSec": 2.144,
-          "startSec": 0.03279
+          "midi": 79,
+          "note": "G5",
+          "file": "howl_079.ogg",
+          "durSec": 1.9
         },
         {
-          "midi": 81,
-          "note": "A5",
-          "file": "howl_081.ogg",
-          "durSec": 2.123,
-          "startSec": 0.03322
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "howl_084.ogg",
-          "durSec": 2.104,
-          "startSec": 0.03342
+          "midi": 83,
+          "note": "B5",
+          "file": "howl_083.ogg",
+          "durSec": 1.9
         }
-      ],
-      "loop": {
-        "startFrac": 0.4,
-        "endFrac": 0.75
-      }
+      ]
     },
     "laugh": {
       "type": "oneshot",
@@ -4241,140 +3875,64 @@
       ]
     },
     "moo": {
-      "type": "sustain",
-      "volumeDb": -5,
+      "type": "oneshot",
+      "volumeDb": 0,
       "zones": [
         {
-          "midi": 42,
-          "note": "F#2",
-          "file": "moo_042.ogg",
-          "durSec": 1.85,
-          "startSec": 0.02753
+          "midi": 39,
+          "note": "D#2",
+          "file": "moo_039.ogg",
+          "durSec": 1.25
         },
         {
-          "midi": 45,
-          "note": "A2",
-          "file": "moo_045.ogg",
-          "durSec": 1.848,
-          "startSec": 0.02707
+          "midi": 43,
+          "note": "G2",
+          "file": "moo_043.ogg",
+          "durSec": 1.25
         },
         {
-          "midi": 48,
-          "note": "C3",
-          "file": "moo_048.ogg",
-          "durSec": 1.85,
-          "startSec": 0.02707
+          "midi": 47,
+          "note": "B2",
+          "file": "moo_047.ogg",
+          "durSec": 1.25
         },
         {
           "midi": 51,
           "note": "D#3",
           "file": "moo_051.ogg",
-          "durSec": 1.848,
-          "startSec": 0.02685
+          "durSec": 1.25
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "moo_054.ogg",
-          "durSec": 1.844,
-          "startSec": 0.02685
+          "midi": 55,
+          "note": "G3",
+          "file": "moo_055.ogg",
+          "durSec": 1.25
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "moo_057.ogg",
-          "durSec": 1.841,
-          "startSec": 0.02664
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "moo_060.ogg",
-          "durSec": 1.833,
-          "startSec": 0.02671
+          "midi": 59,
+          "note": "B3",
+          "file": "moo_059.ogg",
+          "durSec": 1.25
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "moo_063.ogg",
-          "durSec": 1.823,
-          "startSec": 0.02662
+          "durSec": 1.25
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "moo_066.ogg",
-          "durSec": 1.801,
-          "startSec": 0.02655
+          "midi": 67,
+          "note": "G4",
+          "file": "moo_067.ogg",
+          "durSec": 1.25
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "moo_069.ogg",
-          "durSec": 1.778,
-          "startSec": 0.02646
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "moo_072.ogg",
-          "durSec": 1.755,
-          "startSec": 0.02648
-        },
-        {
-          "midi": 75,
-          "note": "D#5",
-          "file": "moo_075.ogg",
-          "durSec": 1.73,
-          "startSec": 0.02773
-        },
-        {
-          "midi": 78,
-          "note": "F#5",
-          "file": "moo_078.ogg",
-          "durSec": 1.709,
-          "startSec": 0.02753
-        },
-        {
-          "midi": 81,
-          "note": "A5",
-          "file": "moo_081.ogg",
-          "durSec": 1.686,
-          "startSec": 0.0312
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "moo_084.ogg",
-          "durSec": 1.663,
-          "startSec": 0.04217
-        },
-        {
-          "midi": 87,
-          "note": "D#6",
-          "file": "moo_087.ogg",
-          "durSec": 1.641,
-          "startSec": 0.04914
-        },
-        {
-          "midi": 90,
-          "note": "F#6",
-          "file": "moo_090.ogg",
-          "durSec": 1.618,
-          "startSec": 0.05685
-        },
-        {
-          "midi": 93,
-          "note": "A6",
-          "file": "moo_093.ogg",
-          "durSec": 1.596,
-          "startSec": 0.06549
+          "midi": 71,
+          "note": "B4",
+          "file": "moo_071.ogg",
+          "durSec": 1.25
         }
-      ],
-      "loop": {
-        "startFrac": 0.4,
-        "endFrac": 0.75
-      }
+      ]
     },
     "mushroom": {
       "type": "oneshot",
@@ -4489,133 +4047,61 @@
     },
     "pig": {
       "type": "oneshot",
-      "volumeDb": -5,
+      "volumeDb": 0,
       "zones": [
-        {
-          "midi": 33,
-          "note": "A1",
-          "file": "pig_033.ogg",
-          "durSec": 0.185,
-          "startSec": 0.02621
-        },
-        {
-          "midi": 36,
-          "note": "C2",
-          "file": "pig_036.ogg",
-          "durSec": 0.189,
-          "startSec": 0.02617
-        },
         {
           "midi": 39,
           "note": "D#2",
           "file": "pig_039.ogg",
-          "durSec": 0.188,
-          "startSec": 0.0261
+          "durSec": 0.36
         },
         {
-          "midi": 42,
-          "note": "F#2",
-          "file": "pig_042.ogg",
-          "durSec": 0.188,
-          "startSec": 0.02603
+          "midi": 43,
+          "note": "G2",
+          "file": "pig_043.ogg",
+          "durSec": 0.36
         },
         {
-          "midi": 45,
-          "note": "A2",
-          "file": "pig_045.ogg",
-          "durSec": 0.186,
-          "startSec": 0.02596
-        },
-        {
-          "midi": 48,
-          "note": "C3",
-          "file": "pig_048.ogg",
-          "durSec": 0.187,
-          "startSec": 0.02594
+          "midi": 47,
+          "note": "B2",
+          "file": "pig_047.ogg",
+          "durSec": 0.36
         },
         {
           "midi": 51,
           "note": "D#3",
           "file": "pig_051.ogg",
-          "durSec": 0.19,
-          "startSec": 0.02592
+          "durSec": 0.36
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "pig_054.ogg",
-          "durSec": 0.19,
-          "startSec": 0.02587
+          "midi": 55,
+          "note": "G3",
+          "file": "pig_055.ogg",
+          "durSec": 0.36
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "pig_057.ogg",
-          "durSec": 0.188,
-          "startSec": 0.0258
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "pig_060.ogg",
-          "durSec": 0.188,
-          "startSec": 0.0258
+          "midi": 59,
+          "note": "B3",
+          "file": "pig_059.ogg",
+          "durSec": 0.36
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "pig_063.ogg",
-          "durSec": 0.187,
-          "startSec": 0.02578
+          "durSec": 0.36
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "pig_066.ogg",
-          "durSec": 0.187,
-          "startSec": 0.02573
+          "midi": 67,
+          "note": "G4",
+          "file": "pig_067.ogg",
+          "durSec": 0.36
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "pig_069.ogg",
-          "durSec": 0.185,
-          "startSec": 0.02571
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "pig_072.ogg",
-          "durSec": 0.185,
-          "startSec": 0.02567
-        },
-        {
-          "midi": 75,
-          "note": "D#5",
-          "file": "pig_075.ogg",
-          "durSec": 0.184,
-          "startSec": 0.02567
-        },
-        {
-          "midi": 78,
-          "note": "F#5",
-          "file": "pig_078.ogg",
-          "durSec": 0.183,
-          "startSec": 0.02562
-        },
-        {
-          "midi": 81,
-          "note": "A5",
-          "file": "pig_081.ogg",
-          "durSec": 0.181,
-          "startSec": 0.02562
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "pig_084.ogg",
-          "durSec": 0.179,
-          "startSec": 0.02558
+          "midi": 71,
+          "note": "B4",
+          "file": "pig_071.ogg",
+          "durSec": 0.36
         }
       ]
     },
@@ -4885,126 +4371,61 @@
     },
     "quack": {
       "type": "oneshot",
-      "volumeDb": -6,
+      "volumeDb": 0,
       "zones": [
         {
-          "midi": 42,
-          "note": "F#2",
-          "file": "quack_042.ogg",
-          "durSec": 0.441,
-          "startSec": 0.03032
+          "midi": 39,
+          "note": "D#2",
+          "file": "quack_039.ogg",
+          "durSec": 0.27
         },
         {
-          "midi": 45,
-          "note": "A2",
-          "file": "quack_045.ogg",
-          "durSec": 0.443,
-          "startSec": 0.02986
+          "midi": 43,
+          "note": "G2",
+          "file": "quack_043.ogg",
+          "durSec": 0.27
         },
         {
-          "midi": 48,
-          "note": "C3",
-          "file": "quack_048.ogg",
-          "durSec": 0.444,
-          "startSec": 0.02916
+          "midi": 47,
+          "note": "B2",
+          "file": "quack_047.ogg",
+          "durSec": 0.27
         },
         {
           "midi": 51,
           "note": "D#3",
           "file": "quack_051.ogg",
-          "durSec": 0.44,
-          "startSec": 0.02195
+          "durSec": 0.27
         },
         {
-          "midi": 54,
-          "note": "F#3",
-          "file": "quack_054.ogg",
-          "durSec": 0.433,
-          "startSec": 0.02748
+          "midi": 55,
+          "note": "G3",
+          "file": "quack_055.ogg",
+          "durSec": 0.27
         },
         {
-          "midi": 57,
-          "note": "A3",
-          "file": "quack_057.ogg",
-          "durSec": 0.446,
-          "startSec": 0.02712
-        },
-        {
-          "midi": 60,
-          "note": "C4",
-          "file": "quack_060.ogg",
-          "durSec": 0.434,
-          "startSec": 0.02725
+          "midi": 59,
+          "note": "B3",
+          "file": "quack_059.ogg",
+          "durSec": 0.27
         },
         {
           "midi": 63,
           "note": "D#4",
           "file": "quack_063.ogg",
-          "durSec": 0.447,
-          "startSec": 0.02403
+          "durSec": 0.27
         },
         {
-          "midi": 66,
-          "note": "F#4",
-          "file": "quack_066.ogg",
-          "durSec": 0.44,
-          "startSec": 0.02603
+          "midi": 67,
+          "note": "G4",
+          "file": "quack_067.ogg",
+          "durSec": 0.27
         },
         {
-          "midi": 69,
-          "note": "A4",
-          "file": "quack_069.ogg",
-          "durSec": 0.434,
-          "startSec": 0.02605
-        },
-        {
-          "midi": 72,
-          "note": "C5",
-          "file": "quack_072.ogg",
-          "durSec": 0.441,
-          "startSec": 0.02589
-        },
-        {
-          "midi": 75,
-          "note": "D#5",
-          "file": "quack_075.ogg",
-          "durSec": 0.451,
-          "startSec": 0.0258
-        },
-        {
-          "midi": 78,
-          "note": "F#5",
-          "file": "quack_078.ogg",
-          "durSec": 0.446,
-          "startSec": 0.02576
-        },
-        {
-          "midi": 81,
-          "note": "A5",
-          "file": "quack_081.ogg",
-          "durSec": 0.435,
-          "startSec": 0.02573
-        },
-        {
-          "midi": 84,
-          "note": "C6",
-          "file": "quack_084.ogg",
-          "durSec": 0.425,
-          "startSec": 0.02573
-        },
-        {
-          "midi": 87,
-          "note": "D#6",
-          "file": "quack_087.ogg",
-          "durSec": 0.417,
-          "startSec": 0.02569
-        },
-        {
-          "midi": 90,
-          "note": "F#6",
-          "file": "quack_090.ogg",
-          "durSec": 0.41,
-          "startSec": 0.02589
+          "midi": 71,
+          "note": "B4",
+          "file": "quack_071.ogg",
+          "durSec": 0.27
         }
       ]
     },
@@ -7400,6 +6821,1086 @@
           "durSec": 0.85
         }
       ]
+    },
+    "fox": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 56,
+          "note": "G#3",
+          "file": "fox_056.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 60,
+          "note": "C4",
+          "file": "fox_060.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 64,
+          "note": "E4",
+          "file": "fox_064.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 68,
+          "note": "G#4",
+          "file": "fox_068.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 72,
+          "note": "C5",
+          "file": "fox_072.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 76,
+          "note": "E5",
+          "file": "fox_076.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 80,
+          "note": "G#5",
+          "file": "fox_080.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 84,
+          "note": "C6",
+          "file": "fox_084.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 88,
+          "note": "E6",
+          "file": "fox_088.ogg",
+          "durSec": 0.4
+        }
+      ]
+    },
+    "boar": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 32,
+          "note": "G#1",
+          "file": "boar_032.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 36,
+          "note": "C2",
+          "file": "boar_036.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 40,
+          "note": "E2",
+          "file": "boar_040.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 44,
+          "note": "G#2",
+          "file": "boar_044.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 48,
+          "note": "C3",
+          "file": "boar_048.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 52,
+          "note": "E3",
+          "file": "boar_052.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 56,
+          "note": "G#3",
+          "file": "boar_056.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 60,
+          "note": "C4",
+          "file": "boar_060.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 64,
+          "note": "E4",
+          "file": "boar_064.ogg",
+          "durSec": 0.42
+        }
+      ]
+    },
+    "ribbit": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 51,
+          "note": "D#3",
+          "file": "ribbit_051.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 55,
+          "note": "G3",
+          "file": "ribbit_055.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 59,
+          "note": "B3",
+          "file": "ribbit_059.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 63,
+          "note": "D#4",
+          "file": "ribbit_063.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 67,
+          "note": "G4",
+          "file": "ribbit_067.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 71,
+          "note": "B4",
+          "file": "ribbit_071.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 75,
+          "note": "D#5",
+          "file": "ribbit_075.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 79,
+          "note": "G5",
+          "file": "ribbit_079.ogg",
+          "durSec": 0.4
+        },
+        {
+          "midi": 83,
+          "note": "B5",
+          "file": "ribbit_083.ogg",
+          "durSec": 0.4
+        }
+      ]
+    },
+    "chicken": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 51,
+          "note": "D#3",
+          "file": "chicken_051.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 55,
+          "note": "G3",
+          "file": "chicken_055.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 59,
+          "note": "B3",
+          "file": "chicken_059.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 63,
+          "note": "D#4",
+          "file": "chicken_063.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 67,
+          "note": "G4",
+          "file": "chicken_067.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 71,
+          "note": "B4",
+          "file": "chicken_071.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 75,
+          "note": "D#5",
+          "file": "chicken_075.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 79,
+          "note": "G5",
+          "file": "chicken_079.ogg",
+          "durSec": 0.42
+        },
+        {
+          "midi": 83,
+          "note": "B5",
+          "file": "chicken_083.ogg",
+          "durSec": 0.42
+        }
+      ]
+    },
+    "penguin": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 44,
+          "note": "G#2",
+          "file": "penguin_044.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 48,
+          "note": "C3",
+          "file": "penguin_048.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 52,
+          "note": "E3",
+          "file": "penguin_052.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 56,
+          "note": "G#3",
+          "file": "penguin_056.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 60,
+          "note": "C4",
+          "file": "penguin_060.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 64,
+          "note": "E4",
+          "file": "penguin_064.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 68,
+          "note": "G#4",
+          "file": "penguin_068.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 72,
+          "note": "C5",
+          "file": "penguin_072.ogg",
+          "durSec": 0.62
+        },
+        {
+          "midi": 76,
+          "note": "E5",
+          "file": "penguin_076.ogg",
+          "durSec": 0.62
+        }
+      ]
+    },
+    "roar": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 39,
+          "note": "D#2",
+          "file": "roar_039.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 43,
+          "note": "G2",
+          "file": "roar_043.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 47,
+          "note": "B2",
+          "file": "roar_047.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 51,
+          "note": "D#3",
+          "file": "roar_051.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 55,
+          "note": "G3",
+          "file": "roar_055.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 59,
+          "note": "B3",
+          "file": "roar_059.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 63,
+          "note": "D#4",
+          "file": "roar_063.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 67,
+          "note": "G4",
+          "file": "roar_067.ogg",
+          "durSec": 1.05
+        },
+        {
+          "midi": 71,
+          "note": "B4",
+          "file": "roar_071.ogg",
+          "durSec": 1.05
+        }
+      ]
+    },
+    "tiger": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 42,
+          "note": "F#2",
+          "file": "tiger_042.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 46,
+          "note": "A#2",
+          "file": "tiger_046.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 50,
+          "note": "D3",
+          "file": "tiger_050.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 54,
+          "note": "F#3",
+          "file": "tiger_054.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 58,
+          "note": "A#3",
+          "file": "tiger_058.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 62,
+          "note": "D4",
+          "file": "tiger_062.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 66,
+          "note": "F#4",
+          "file": "tiger_066.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 70,
+          "note": "A#4",
+          "file": "tiger_070.ogg",
+          "durSec": 0.66
+        },
+        {
+          "midi": 74,
+          "note": "D5",
+          "file": "tiger_074.ogg",
+          "durSec": 0.66
+        }
+      ]
+    },
+    "bear": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 34,
+          "note": "A#1",
+          "file": "bear_034.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 38,
+          "note": "D2",
+          "file": "bear_038.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 42,
+          "note": "F#2",
+          "file": "bear_042.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 46,
+          "note": "A#2",
+          "file": "bear_046.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 50,
+          "note": "D3",
+          "file": "bear_050.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 54,
+          "note": "F#3",
+          "file": "bear_054.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 58,
+          "note": "A#3",
+          "file": "bear_058.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 62,
+          "note": "D4",
+          "file": "bear_062.ogg",
+          "durSec": 0.95
+        },
+        {
+          "midi": 66,
+          "note": "F#4",
+          "file": "bear_066.ogg",
+          "durSec": 0.95
+        }
+      ]
+    },
+    "koala": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 34,
+          "note": "A#1",
+          "file": "koala_034.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 38,
+          "note": "D2",
+          "file": "koala_038.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 42,
+          "note": "F#2",
+          "file": "koala_042.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 46,
+          "note": "A#2",
+          "file": "koala_046.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 50,
+          "note": "D3",
+          "file": "koala_050.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 54,
+          "note": "F#3",
+          "file": "koala_054.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 58,
+          "note": "A#3",
+          "file": "koala_058.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 62,
+          "note": "D4",
+          "file": "koala_062.ogg",
+          "durSec": 0.82
+        },
+        {
+          "midi": 66,
+          "note": "F#4",
+          "file": "koala_066.ogg",
+          "durSec": 0.82
+        }
+      ]
+    },
+    "horse": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 56,
+          "note": "G#3",
+          "file": "horse_056.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 60,
+          "note": "C4",
+          "file": "horse_060.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 64,
+          "note": "E4",
+          "file": "horse_064.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 68,
+          "note": "G#4",
+          "file": "horse_068.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 72,
+          "note": "C5",
+          "file": "horse_072.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 76,
+          "note": "E5",
+          "file": "horse_076.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 80,
+          "note": "G#5",
+          "file": "horse_080.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 84,
+          "note": "C6",
+          "file": "horse_084.ogg",
+          "durSec": 1
+        },
+        {
+          "midi": 88,
+          "note": "E6",
+          "file": "horse_088.ogg",
+          "durSec": 1
+        }
+      ]
+    },
+    "eagle": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 68,
+          "note": "G#4",
+          "file": "eagle_068.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 72,
+          "note": "C5",
+          "file": "eagle_072.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 76,
+          "note": "E5",
+          "file": "eagle_076.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 80,
+          "note": "G#5",
+          "file": "eagle_080.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 84,
+          "note": "C6",
+          "file": "eagle_084.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 88,
+          "note": "E6",
+          "file": "eagle_088.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 92,
+          "note": "G#6",
+          "file": "eagle_092.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 96,
+          "note": "C7",
+          "file": "eagle_096.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 100,
+          "note": "E7",
+          "file": "eagle_100.ogg",
+          "durSec": 0.85
+        }
+      ]
+    },
+    "owl": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 46,
+          "note": "A#2",
+          "file": "owl_046.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 50,
+          "note": "D3",
+          "file": "owl_050.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 54,
+          "note": "F#3",
+          "file": "owl_054.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 58,
+          "note": "A#3",
+          "file": "owl_058.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 62,
+          "note": "D4",
+          "file": "owl_062.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 66,
+          "note": "F#4",
+          "file": "owl_066.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 70,
+          "note": "A#4",
+          "file": "owl_070.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 74,
+          "note": "D5",
+          "file": "owl_074.ogg",
+          "durSec": 0.85
+        },
+        {
+          "midi": 78,
+          "note": "F#5",
+          "file": "owl_078.ogg",
+          "durSec": 0.85
+        }
+      ]
+    },
+    "whale": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 44,
+          "note": "G#2",
+          "file": "whale_044.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 48,
+          "note": "C3",
+          "file": "whale_048.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 52,
+          "note": "E3",
+          "file": "whale_052.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 56,
+          "note": "G#3",
+          "file": "whale_056.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 60,
+          "note": "C4",
+          "file": "whale_060.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 64,
+          "note": "E4",
+          "file": "whale_064.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 68,
+          "note": "G#4",
+          "file": "whale_068.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 72,
+          "note": "C5",
+          "file": "whale_072.ogg",
+          "durSec": 2
+        },
+        {
+          "midi": 76,
+          "note": "E5",
+          "file": "whale_076.ogg",
+          "durSec": 2
+        }
+      ]
+    },
+    "dolphin": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 75,
+          "note": "D#5",
+          "file": "dolphin_075.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 79,
+          "note": "G5",
+          "file": "dolphin_079.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 83,
+          "note": "B5",
+          "file": "dolphin_083.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 87,
+          "note": "D#6",
+          "file": "dolphin_087.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 91,
+          "note": "G6",
+          "file": "dolphin_091.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 95,
+          "note": "B6",
+          "file": "dolphin_095.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 99,
+          "note": "D#7",
+          "file": "dolphin_099.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 103,
+          "note": "G7",
+          "file": "dolphin_103.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 107,
+          "note": "B7",
+          "file": "dolphin_107.ogg",
+          "durSec": 0.5
+        }
+      ]
+    },
+    "mouse": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 75,
+          "note": "D#5",
+          "file": "mouse_075.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 79,
+          "note": "G5",
+          "file": "mouse_079.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 83,
+          "note": "B5",
+          "file": "mouse_083.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 87,
+          "note": "D#6",
+          "file": "mouse_087.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 91,
+          "note": "G6",
+          "file": "mouse_091.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 95,
+          "note": "B6",
+          "file": "mouse_095.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 99,
+          "note": "D#7",
+          "file": "mouse_099.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 103,
+          "note": "G7",
+          "file": "mouse_103.ogg",
+          "durSec": 0.2
+        },
+        {
+          "midi": 107,
+          "note": "B7",
+          "file": "mouse_107.ogg",
+          "durSec": 0.2
+        }
+      ]
+    },
+    "monkey": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 49,
+          "note": "C#3",
+          "file": "monkey_049.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 53,
+          "note": "F3",
+          "file": "monkey_053.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 57,
+          "note": "A3",
+          "file": "monkey_057.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 61,
+          "note": "C#4",
+          "file": "monkey_061.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 65,
+          "note": "F4",
+          "file": "monkey_065.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 69,
+          "note": "A4",
+          "file": "monkey_069.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 73,
+          "note": "C#5",
+          "file": "monkey_073.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 77,
+          "note": "F5",
+          "file": "monkey_077.ogg",
+          "durSec": 0.56
+        },
+        {
+          "midi": 81,
+          "note": "A5",
+          "file": "monkey_081.ogg",
+          "durSec": 0.56
+        }
+      ]
+    },
+    "elephant": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 51,
+          "note": "D#3",
+          "file": "elephant_051.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 55,
+          "note": "G3",
+          "file": "elephant_055.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 59,
+          "note": "B3",
+          "file": "elephant_059.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 63,
+          "note": "D#4",
+          "file": "elephant_063.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 67,
+          "note": "G4",
+          "file": "elephant_067.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 71,
+          "note": "B4",
+          "file": "elephant_071.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 75,
+          "note": "D#5",
+          "file": "elephant_075.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 79,
+          "note": "G5",
+          "file": "elephant_079.ogg",
+          "durSec": 0.98
+        },
+        {
+          "midi": 83,
+          "note": "B5",
+          "file": "elephant_083.ogg",
+          "durSec": 0.98
+        }
+      ]
+    },
+    "bubbles": {
+      "type": "oneshot",
+      "volumeDb": 0,
+      "zones": [
+        {
+          "midi": 58,
+          "note": "A#3",
+          "file": "bubbles_058.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 62,
+          "note": "D4",
+          "file": "bubbles_062.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 66,
+          "note": "F#4",
+          "file": "bubbles_066.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 70,
+          "note": "A#4",
+          "file": "bubbles_070.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 74,
+          "note": "D5",
+          "file": "bubbles_074.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 78,
+          "note": "F#5",
+          "file": "bubbles_078.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 82,
+          "note": "A#5",
+          "file": "bubbles_082.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 86,
+          "note": "D6",
+          "file": "bubbles_086.ogg",
+          "durSec": 0.5
+        },
+        {
+          "midi": 90,
+          "note": "F#6",
+          "file": "bubbles_090.ogg",
+          "durSec": 0.5
+        }
+      ]
     }
   },
   "emojiVoices": {
@@ -7495,37 +7996,37 @@
     },
     "🐷": {
       "synth": "pig",
-      "semi": 0,
+      "semi": -12,
       "dur": "16n"
     },
     "🐸": {
-      "synth": "frog",
+      "synth": "ribbit",
       "semi": 0,
       "dur": "16n"
     },
     "🐔": {
-      "synth": "cluck",
+      "synth": "chicken",
       "semi": 0,
       "dur": "16n"
     },
     "🦆": {
       "synth": "quack",
-      "semi": 0,
+      "semi": -12,
       "dur": "8n"
     },
     "🦁": {
-      "synth": "lion",
-      "semi": 0,
+      "synth": "roar",
+      "semi": -12,
       "dur": "4n"
     },
     "🐮": {
       "synth": "moo",
-      "semi": 0,
+      "semi": -12,
       "dur": "4n"
     },
     "🐦": {
       "synth": "chirp",
-      "semi": 0,
+      "semi": 24,
       "dur": "16n"
     },
     "🐺": {
@@ -7534,8 +8035,8 @@
       "dur": "4n"
     },
     "🐗": {
-      "synth": "pig",
-      "semi": -7,
+      "synth": "boar",
+      "semi": -19,
       "dur": "16n"
     },
     "🦄": {
@@ -7549,28 +8050,28 @@
       "dur": "16n"
     },
     "🐭": {
-      "synth": "cluck",
-      "semi": 12,
+      "synth": "mouse",
+      "semi": 24,
       "dur": "16n"
     },
     "🐻": {
-      "synth": "lion",
-      "semi": -5,
+      "synth": "bear",
+      "semi": -17,
       "dur": "4n"
     },
     "🐨": {
-      "synth": "moo",
-      "semi": 7,
+      "synth": "koala",
+      "semi": -17,
       "dur": "4n"
     },
     "🐯": {
-      "synth": "lion",
-      "semi": 3,
+      "synth": "tiger",
+      "semi": -9,
       "dur": "4n"
     },
     "🐵": {
-      "synth": "cluck",
-      "semi": 10,
+      "synth": "monkey",
+      "semi": -2,
       "dur": "16n"
     },
     "🐢": {
@@ -7585,21 +8086,21 @@
     },
     "🐝": {
       "synth": "buzz",
-      "semi": 0,
+      "semi": -12,
       "dur": "4n"
     },
     "🐠": {
-      "synth": "water",
+      "synth": "bubbles",
       "semi": 7,
       "dur": "16n"
     },
     "🐬": {
-      "synth": "chirp",
-      "semi": 12,
+      "synth": "dolphin",
+      "semi": 24,
       "dur": "16n"
     },
     "🐳": {
-      "synth": "ghost",
+      "synth": "whale",
       "semi": -7,
       "dur": "4n"
     },
@@ -7609,33 +8110,33 @@
       "dur": "4n"
     },
     "🦊": {
-      "synth": "dog",
+      "synth": "fox",
       "semi": 5,
       "dur": "16n"
     },
     "🐴": {
-      "synth": "moo",
+      "synth": "horse",
       "semi": 5,
       "dur": "4n"
     },
     "🐘": {
-      "synth": "brass",
-      "semi": -12,
+      "synth": "elephant",
+      "semi": 0,
       "dur": "8n"
     },
     "🦉": {
-      "synth": "ghost",
+      "synth": "owl",
       "semi": -5,
       "dur": "4n"
     },
     "🐧": {
-      "synth": "quack",
-      "semi": 5,
+      "synth": "penguin",
+      "semi": -7,
       "dur": "8n"
     },
     "🦅": {
-      "synth": "chirp",
-      "semi": 5,
+      "synth": "eagle",
+      "semi": 17,
       "dur": "16n"
     },
     "🦈": {
