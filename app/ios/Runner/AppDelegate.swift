@@ -1,3 +1,4 @@
+import CoreAudioKit
 import Flutter
 import UIKit
 
@@ -17,6 +18,54 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EmojioFoldReporter") {
       foldReporter = FoldReporter(registrar: registrar)
     }
+    // Scan Bluetooth in the 🎹 sheet: iOS has no system screen that connects a
+    // Bluetooth MIDI keyboard, so an app shows Apple's own panel for it. Once
+    // connected there it is an ordinary CoreMIDI device, which the MIDI plugin
+    // lists and connects like USB. (Same as Chopmatic.)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EmojioBluetoothMidi") {
+      let channel = FlutterMethodChannel(
+        name: "emojio/bluetooth_midi", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { [weak registrar] call, result in
+        guard call.method == "show" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        guard var top = registrar?.viewController else {
+          result(false)
+          return
+        }
+        while let shown = top.presentedViewController { top = shown }
+        let panel = BluetoothMidiPanel()
+        let nav = UINavigationController(rootViewController: panel)
+        panel.navigationItem.rightBarButtonItem = UIBarButtonItem(
+          systemItem: .done,
+          primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) })
+        nav.modalPresentationStyle = .formSheet
+        top.present(nav, animated: true)
+        result(true)
+      }
+    }
+  }
+}
+
+/// Apple's Bluetooth MIDI panel, with a way around a crash in it on iOS 27: its
+/// loadView sizes the list with UIScreen.applicationFrame (deprecated since iOS
+/// 9), which is NaN in a scene-based app there, and UIKit throws. When that
+/// happens this builds the same list at a sane size; otherwise Apple's own runs.
+final class BluetoothMidiPanel: CABTMIDICentralViewController {
+  override func loadView() {
+    let frame = UIScreen.main.applicationFrame
+    if frame.origin.y.isFinite && frame.height.isFinite {
+      super.loadView()
+      return
+    }
+    let list = UITableView(frame: UIScreen.main.bounds, style: .insetGrouped)
+    list.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    list.delegate = self
+    list.dataSource = self
+    list.allowsSelection = true
+    list.allowsMultipleSelectionDuringEditing = true
+    tableView = list
   }
 }
 

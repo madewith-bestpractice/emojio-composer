@@ -37,10 +37,9 @@ class ReviewPrompt {
   ReviewPrompt({
     Future<File> Function()? file,
     InAppReview? review,
-    String version = kAppVersion,
+    this._version = kAppVersion,
   }) : _file = file ?? _defaultFile,
-       _review = review ?? InAppReview.instance,
-       _version = version;
+       _review = review ?? InAppReview.instance;
 
   static Future<File> _defaultFile() async => File(
     '${(await getApplicationSupportDirectory()).path}/review_prompt.json',

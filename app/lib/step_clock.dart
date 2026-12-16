@@ -6,8 +6,7 @@
 /// without that, every step since Play would be re-timed at the new tempo, and
 /// a nudge of the slider would fire a burst of notes or leave a long silence.
 class StepClock {
-  StepClock({required this.cols, double bpm = 110, this.swing = 0})
-    : _bpm = bpm;
+  StepClock({required this.cols, this._bpm = 110, this.swing = 0});
 
   final int cols;
 
