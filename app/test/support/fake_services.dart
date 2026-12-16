@@ -5,7 +5,9 @@ import 'package:emojio/monetization/trial.dart';
 import 'package:emojio/song.dart';
 import 'package:emojio/song_library.dart';
 import 'package:emojio/voice_engine.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_purchases.dart';
 
@@ -99,3 +101,11 @@ ComposerServices fakeServices({
   midi: NoMidi(),
   song: song,
 );
+
+/// Stands in for the shared-link stream: listening works, no link arrives.
+void noSharedLinks(WidgetTester tester) {
+  const links = MethodChannel('com.llfbandit.app_links/events');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(links, (_) async => null);
+  addTearDown(() => messenger.setMockMethodCallHandler(links, null));
+}

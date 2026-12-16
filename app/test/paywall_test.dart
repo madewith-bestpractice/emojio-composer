@@ -163,4 +163,13 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('an old failure is gone when the sheet opens again', (
+    tester,
+  ) async {
+    final p = FakePurchaseManager()..error = 'store said no';
+    await open(tester, p);
+    expect(text("didn't go through"), findsNothing);
+    expect(text('Get Premium'), findsOneWidget);
+  });
 }

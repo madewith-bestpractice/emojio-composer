@@ -66,37 +66,53 @@ class PurchaseManager extends ChangeNotifier {
   /// Re-fetches the current offering, so a transient load failure isn't
   /// permanent and the unlock sheet can offer a retry.
   Future<void> reload() async {
+    if (loading) return;
     error = null;
-    if (!available || loading) return;
     loading = true;
     notifyListeners();
-    await _loadOffering();
+    // Setup itself failed at boot: try it again, or "Try Again" would do
+    // nothing until the app was relaunched.
+    if (!available && await _configure()) await _loadCustomer();
+    if (available) await _loadOffering();
     loading = false;
     notifyListeners();
   }
 
+  /// How long boot waits to hear whether Premium is owned. RevenueCat answers
+  /// from its cache at once; only a first launch has to ask the network, and
+  /// that must not hold up the splash screen.
+  static const customerWait = Duration(seconds: 2);
+
   Future<void> init() async {
-    try {
-      if (kDebugMode) await Purchases.setLogLevel(LogLevel.debug);
-      await Purchases.configure(PurchasesConfiguration(_apiKey));
-      available = true;
-      Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
-    } catch (e) {
-      error = '$e';
+    if (!await _configure()) {
       notifyListeners();
       return;
     }
-    // Separately, so a first launch with no network (no cached customer info)
-    // still tries the offering, and vice versa.
+    // A late answer still lands: _loadCustomer notifies when it arrives.
+    await _loadCustomer().timeout(customerWait, onTimeout: () {});
+    unawaited(reload());
+  }
+
+  Future<bool> _configure() async {
     try {
-      _apply(
-        await Purchases.getCustomerInfo(),
-      ); // cached → instant, offline-safe
+      if (kDebugMode) await Purchases.setLogLevel(LogLevel.debug);
+      await Purchases.configure(PurchasesConfiguration(_apiKey));
+      Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
+      return available = true;
     } catch (e) {
       error = '$e';
+      return false;
     }
-    await _loadOffering();
-    notifyListeners();
+  }
+
+  /// Not an [error] when it fails: nobody asked for anything yet, and the
+  /// paywall would say a purchase "didn't go through".
+  Future<void> _loadCustomer() async {
+    try {
+      _onCustomerInfo(await Purchases.getCustomerInfo());
+    } catch (e) {
+      debugPrint('customer info unavailable: $e');
+    }
   }
 
   Future<void> _loadOffering() async {

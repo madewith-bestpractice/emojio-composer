@@ -50,10 +50,11 @@ class _UnlockSheetState extends State<UnlockSheet> {
     super.initState();
     _ownedAtOpen = _p.unlocked;
     _p.addListener(_onChange);
-    // Clear a stale note from an earlier visit, and give a product that failed
+    // Clear a stale note or failure from an earlier visit, and give a product that failed
     // to load at boot (an offline launch, say) another go — the sheet shows a
     // spinner meanwhile instead of a greyed-out button.
     _p.notice = null;
+    _p.error = null;
     if (!_p.canBuy && !_p.unlocked) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _p.reload();

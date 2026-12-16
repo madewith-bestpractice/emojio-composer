@@ -139,6 +139,7 @@ Future<void> _boot(
     )
     ..displayFeatures = pose.features;
   addTearDown(tester.view.reset);
+  noSharedLinks(tester);
 
   await tester.pumpWidget(
     MaterialApp(

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:app_links/app_links.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -30,6 +31,7 @@ import 'song.dart';
 import 'song_library.dart';
 import 'splash.dart';
 import 'staff_painter.dart';
+import 'step_clock.dart';
 import 'store_demo.dart';
 import 'tempo_sheet.dart';
 import 'theme.dart';
@@ -108,7 +110,7 @@ class HarnessPage extends StatefulWidget {
 }
 
 class _HarnessPageState extends State<HarnessPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final _engine = widget.services.engine ?? VoiceEngine();
   late final _library = widget.services.library ?? SongLibrary();
   late final _trial = widget.services.trial ?? TrialManager();
@@ -172,7 +174,7 @@ class _HarnessPageState extends State<HarnessPage>
         !_midi.externalSync &&
         ReviewPrompt.playedThrough(
           noteCount: _notes.length,
-          stepsPlayed: _globalStep,
+          stepsPlayed: _transport.stepsPlayed,
           stepsPerLoop: kCols,
         );
     _togglePlay();
@@ -195,8 +197,7 @@ class _HarnessPageState extends State<HarnessPage>
   bool _playing = false;
   int _currentStep = -1;
   double _playheadFrac = 0;
-  int _globalStep = 0; // ever-increasing step counter while playing
-  int _playStartMs = 0; // stopwatch ms when play began
+  late final _transport = StepClock(cols: kCols, bpm: _bpm, swing: _swing);
   (int, int)? _lastPainted;
   double _lastPressure =
       1.0; // latest Apple Pencil pressure (1.0 for finger/mouse)
@@ -214,6 +215,7 @@ class _HarnessPageState extends State<HarnessPage>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_onTick);
     _sw.start();
     // MIDI clock master; null if the Mach host clock can't be resolved (non-Apple
@@ -227,6 +229,13 @@ class _HarnessPageState extends State<HarnessPage>
       debugPrint('clock-out unavailable: $e');
     }
     _boot();
+  }
+
+  /// Leaving the app on a phone or tablet stops the song: no frames come while
+  /// it's away, so it couldn't keep playing anyway.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && _playing) _stopTransport();
   }
 
   Future<void> _boot() async {
@@ -249,15 +258,7 @@ class _HarnessPageState extends State<HarnessPage>
       } catch (e) {
         debugPrint('audio session config failed: $e');
       }
-      // Keychain reads can fail (-34018 when entitlements are missing). Let it:
-      // an unwritable trial start leaves the reverse trial reading as active,
-      // so the session runs as Premium. Letting it throw here would abort the
-      // rest of boot and strand the user on the error screen.
-      try {
-        await _trial.ensureStarted();
-      } catch (e) {
-        debugPrint('trial storage unavailable: $e');
-      }
+      await _trial.ensureStarted(); // never throws
       _purchases.addListener(_onMonetizationChange);
       await _purchases.init();
       // MIDI is Premium: without it, incoming events are ignored.
@@ -280,7 +281,7 @@ class _HarnessPageState extends State<HarnessPage>
         if (_midiOn) _extStart();
       };
       _midi.onContinue = () {
-        if (_midiOn && _midi.externalSync) _playing = true;
+        if (_midiOn && _midi.externalSync) setState(() => _playing = true);
       };
       _midi.onStop = () {
         if (_midiOn) _extStop();
@@ -307,7 +308,7 @@ class _HarnessPageState extends State<HarnessPage>
       _ticker.start();
       final song = widget.services.song;
       if (song != null) _loadShared(song);
-      await _initDeepLinks();
+      _initDeepLinks();
       await loadStoreDemo();
       final demo = storeDemo;
       if (demo != null) await _runStoreDemo(demo);
@@ -337,7 +338,7 @@ class _HarnessPageState extends State<HarnessPage>
       _playing && _midiOn && _midi.sendClock && !_midi.externalSync;
 
   // Start/stop the clock master to match the transport + settings. Anchored at
-  // the same play-press instant as _playStartMs, so the app's audio and the
+  // the same play-press instant as _transport, so the app's audio and the
   // emitted 24-PPQN clock share a downbeat (same host clock, same rate).
   void _syncClockOut() {
     final co = _clockOut;
@@ -350,26 +351,19 @@ class _HarnessPageState extends State<HarnessPage>
   }
 
   // ---- transport ----
-  // Swung onset (ms from play start) of global step k: offbeats pushed later.
-  double _onsetMs(int k, double stepMs) =>
-      (k + (k.isOdd ? _swing : 0.0)) * stepMs;
-
   void _onTick(Duration _) {
     // Internal clock. When synced to external MIDI clock, the clock handlers
     // drive the step instead (see _extClockStep).
     if (_playing && !_midi.externalSync) {
-      final stepMs = 60000 / _bpm / 4;
-      final elapsed = _nowMs - _playStartMs;
-      // Fire every step whose (swung) onset has passed — catch-up so a laggy
-      // frame never drops notes, and swing is honored.
-      while (_onsetMs(_globalStep, stepMs) <= elapsed) {
-        _currentStep = _globalStep % kCols;
-        _playStep(_currentStep);
-        _globalStep++;
+      final now = _nowMs;
+      // Every step whose (swung) onset has passed, so a laggy frame never drops
+      // notes.
+      for (final step in _transport.takeDue(now)) {
+        _currentStep = step;
+        _playStep(step);
       }
       // Smooth straight sweep for the playhead (swing is an audio-timing detail).
-      final barMs = kCols * stepMs;
-      _playheadFrac = (elapsed % barMs) / barMs;
+      _playheadFrac = _transport.playhead(now);
     }
     // Repaint ONLY the staff, and only while something is animating — no
     // whole-page rebuild per frame, and fully idle (0 render CPU) when static.
@@ -419,6 +413,7 @@ class _HarnessPageState extends State<HarnessPage>
       final idx = _notes.indexWhere(
         (n) => n.gridX == _currentStep && n.gridY == gy,
       );
+      _snapshotForUndo();
       setState(() {
         if (idx >= 0) {
           _notes[idx]
@@ -467,7 +462,9 @@ class _HarnessPageState extends State<HarnessPage>
     if (i >= 0 && i < _palette.length) _select(_palette[i]);
   }
 
-  // ---- external MIDI-clock transport (fields mutate; the ticker repaints) ----
+  // ---- external MIDI-clock transport ----
+  // Steps only mutate fields (the ticker repaints the staff); start and stop
+  // rebuild the page, so the Play button and playhead follow the other device.
   void _extClockStep() {
     if (!_midi.externalSync || !_playing) return;
     if (++_extClock >= 6) {
@@ -481,17 +478,21 @@ class _HarnessPageState extends State<HarnessPage>
 
   void _extStart() {
     if (!_midi.externalSync) return;
-    _playing = true;
-    _extClock = 0;
-    _currentStep = 0;
-    _playheadFrac = 0;
+    setState(() {
+      _playing = true;
+      _extClock = 0;
+      _currentStep = 0;
+      _playheadFrac = 0;
+    });
     _playStep(0);
   }
 
   void _extStop() {
     if (!_midi.externalSync) return;
-    _playing = false;
-    _currentStep = -1;
+    setState(() {
+      _playing = false;
+      _currentStep = -1;
+    });
   }
 
   void _extSongPos(int beats) {
@@ -628,7 +629,7 @@ class _HarnessPageState extends State<HarnessPage>
             ),
             const SizedBox(height: 10),
             const Text(
-              'Video shows the staff on brand yellow — no app chrome.',
+              'Video shows just your song, without the buttons.',
               style: TextStyle(fontSize: 10, color: Colors.black45),
             ),
           ],
@@ -675,17 +676,19 @@ class _HarnessPageState extends State<HarnessPage>
     }
   }
 
-  Future<void> _shareFile(String path, String mime) async {
+  /// Opens the share sheet; false if the user closed it without sharing.
+  Future<bool> _shareFile(String path, String mime) async {
     final box = _exportKey.currentContext?.findRenderObject() as RenderBox?;
     final origin = box != null
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
-    await SharePlus.instance.share(
+    final result = await SharePlus.instance.share(
       ShareParams(
         files: [XFile(path, mimeType: mime)],
         sharePositionOrigin: origin,
       ),
     );
+    return result.status != ShareResultStatus.dismissed;
   }
 
   // Render ~[_exportLoops] loops of the song to a shareable WAV in a temp file.
@@ -712,8 +715,7 @@ class _HarnessPageState extends State<HarnessPage>
     try {
       final file = await _renderWav();
       _dismissProgress();
-      await _shareFile(file.path, 'audio/wav');
-      _noteSuccess();
+      if (await _shareFile(file.path, 'audio/wav')) _noteSuccess();
     } catch (e, st) {
       debugPrint('audio export failed: $e\n$st');
       _dismissProgress();
@@ -753,14 +755,14 @@ class _HarnessPageState extends State<HarnessPage>
       final origin = box != null
           ? box.localToGlobal(Offset.zero) & box.size
           : null;
-      await SharePlus.instance.share(
+      final result = await SharePlus.instance.share(
         ShareParams(
           text: '🎵 Check out my Emojio song!\n$url',
           files: [XFile(file.path, mimeType: 'audio/wav')],
           sharePositionOrigin: origin,
         ),
       );
-      _noteSuccess();
+      if (result.status != ShareResultStatus.dismissed) _noteSuccess();
     } catch (e, st) {
       debugPrint('share failed: $e\n$st');
       _dismissProgress();
@@ -851,8 +853,7 @@ class _HarnessPageState extends State<HarnessPage>
       }
       await FlutterQuickVideoEncoder.finish();
       _dismissProgress();
-      await _shareFile(path, 'video/mp4');
-      _noteSuccess();
+      if (await _shareFile(path, 'video/mp4')) _noteSuccess();
     } catch (e, st) {
       debugPrint('video export failed: $e\n$st');
       _dismissProgress();
@@ -894,8 +895,7 @@ class _HarnessPageState extends State<HarnessPage>
       _playing = !_playing;
       _currentStep = -1;
       if (_playing) {
-        _globalStep = 0;
-        _playStartMs = _nowMs;
+        _transport.start(_nowMs);
       }
     });
     _syncClockOut();
@@ -940,6 +940,7 @@ class _HarnessPageState extends State<HarnessPage>
       setState(() => _notes.removeAt(idx));
       return;
     }
+    _snapshotForUndo();
     setState(() {
       n
         ..pitchOffset = _selectedPitchOffset
@@ -996,7 +997,8 @@ class _HarnessPageState extends State<HarnessPage>
           ),
       ],
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
+    if (picked != n.pitchOffset) _snapshotForUndo();
     setState(() {
       n
         ..pitchOffset = picked
@@ -1013,6 +1015,15 @@ class _HarnessPageState extends State<HarnessPage>
 
   // ---- drag a placed note to a new cell (long-press to grab) ----
   Note? _dragNote;
+  // Whether this drag or paint run has saved an undo step yet. Saved at the
+  // first change, so a gesture that changes nothing leaves nothing to undo.
+  bool _gestureSaved = false;
+
+  void _saveGestureOnce() {
+    if (_gestureSaved) return;
+    _gestureSaved = true;
+    _snapshotForUndo();
+  }
 
   void _grabAt(Offset p, Size size, {StaffSpec spec = const StaffSpec()}) {
     final hit = spec.metrics(size, kCols, _rows).hitTest(p);
@@ -1020,7 +1031,7 @@ class _HarnessPageState extends State<HarnessPage>
     final (gx, gy) = hit;
     final idx = _notes.indexWhere((n) => n.gridX == gx && n.gridY == gy);
     if (idx < 0) return; // long-pressed empty space — nothing to grab
-    _snapshotForUndo();
+    _gestureSaved = false;
     HapticFeedback.mediumImpact(); // "picked up"
     setState(() => _dragNote = _notes[idx]);
   }
@@ -1036,6 +1047,7 @@ class _HarnessPageState extends State<HarnessPage>
     if (_notes.any((o) => !identical(o, n) && o.gridX == gx && o.gridY == gy)) {
       return;
     }
+    _saveGestureOnce();
     setState(() {
       n
         ..gridX = gx
@@ -1055,6 +1067,7 @@ class _HarnessPageState extends State<HarnessPage>
     _lastPainted = hit;
     final (gx, gy) = hit;
     if (_notes.any((n) => n.gridX == gx && n.gridY == gy)) return;
+    _saveGestureOnce();
     setState(() => _addNote(gx, gy));
   }
 
@@ -1218,6 +1231,11 @@ class _HarnessPageState extends State<HarnessPage>
   }
 
   Future<void> _saveFlow() async {
+    // An empty song isn't worth one of the free saves.
+    if (_notes.isEmpty) {
+      _snack('Add some notes first!');
+      return;
+    }
     // Stop the transport first (like Library/Export/MIDI do) so the naming
     // dialog + keyboard don't compete with live playback for the CPU — that
     // contention was starving the audio thread (crackle/drop-outs).
@@ -1253,10 +1271,18 @@ class _HarnessPageState extends State<HarnessPage>
       palette: _palette,
       selectedEmoji: _selected,
     )..notes = notes;
-    _currentId = s.id;
-    await _library.save(s);
+    try {
+      await _library.save(s);
+    } catch (e) {
+      debugPrint('save failed: $e');
+      _snack("That song didn't save. Is your device out of space?");
+      return;
+    }
     if (!mounted) return;
-    setState(() => _currentName = name);
+    setState(() {
+      _currentId = s.id;
+      _currentName = name;
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Saved "$name"'),
@@ -1275,9 +1301,10 @@ class _HarnessPageState extends State<HarnessPage>
   );
 
   void _loadSong(Song s) => setState(() {
+    if (_notes.isNotEmpty) _snapshotForUndo(); // an unsaved song isn't lost
     _currentId = s.id;
     _currentName = s.name;
-    _bpm = s.bpm.clamp(60, 180);
+    _applyBpm(s.bpm.clamp(60, 180));
     if (s.palette.isNotEmpty) _palette = s.palette;
     _selected =
         s.selectedEmoji ?? (_palette.isNotEmpty ? _palette.first : _selected);
@@ -1310,10 +1337,10 @@ class _HarnessPageState extends State<HarnessPage>
   // ---- deep links ----
   // A shared link (universal link, or one pasted/opened) that carries a song in
   // its `#s=` payload opens it here — on cold start and while already running.
-  Future<void> _initDeepLinks() async {
+  // The stream replays the link that launched the app, so that's all it takes;
+  // asking for the initial link as well loaded it twice.
+  void _initDeepLinks() {
     try {
-      final initial = await _appLinks.getInitialLink();
-      if (initial != null) _handleIncomingLink(initial);
       _linkSub = _appLinks.uriLinkStream.listen(_handleIncomingLink);
     } catch (e) {
       debugPrint('deep link init failed: $e');
@@ -1323,8 +1350,13 @@ class _HarnessPageState extends State<HarnessPage>
   void _handleIncomingLink(Uri uri) {
     final shared = sharedSongFromUri(uri);
     if (shared == null || !mounted) return;
+    final replaced = _notes.isNotEmpty;
     _loadShared(shared);
-    _snack('Loaded shared song!');
+    _snack(
+      replaced
+          ? 'Loaded shared song! Tap Undo to get your notes back.'
+          : 'Loaded shared song!',
+    );
   }
 
   /// Debug builds only: sets up one store screenshot (see store_demo.dart).
@@ -1364,9 +1396,10 @@ class _HarnessPageState extends State<HarnessPage>
   // Like _loadSong but for an incoming link: no id/name, so it behaves as a
   // fresh unsaved song the recipient can tweak and Save under their own name.
   void _loadShared(SharedSong s) => setState(() {
+    if (_notes.isNotEmpty) _snapshotForUndo(); // an unsaved song isn't lost
     _currentId = null;
     _currentName = 'Untitled';
-    _bpm = s.bpm.clamp(60, 180);
+    _applyBpm(s.bpm.clamp(60, 180));
     if (s.palette.isNotEmpty) _palette = List.of(s.palette);
     if (_palette.isNotEmpty) _selected = _palette.first;
     _notes
@@ -1418,6 +1451,7 @@ class _HarnessPageState extends State<HarnessPage>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _linkSub?.cancel();
     _clockOut?.dispose();
     _ticker.dispose();
@@ -1929,7 +1963,14 @@ class _HarnessPageState extends State<HarnessPage>
       );
 
   void _setBpm(double v) {
-    setState(() => _bpm = v);
+    setState(() => _applyBpm(v));
+  }
+
+  // Every tempo change goes through here, so a song that's playing keeps its
+  // place at the new tempo, and gear following the clock keeps up.
+  void _applyBpm(double v) {
+    _bpm = v;
+    _transport.setBpm(v, _nowMs);
     if (_clockOut?.isRunning ?? false) _clockOut!.setBpm(v);
   }
 
@@ -2534,7 +2575,7 @@ class _HarnessPageState extends State<HarnessPage>
               globalPosition: d.globalPosition,
             ),
             onPanStart: (d) {
-              _snapshotForUndo();
+              _gestureSaved = false;
               _lastPainted = null;
               _paintAt(d.localPosition, size, spec: fullSpec);
             },
@@ -2660,19 +2701,32 @@ class _HarnessPageState extends State<HarnessPage>
           children: [
             const Text('🔇', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            Text('No baked voices found.', style: Toy.label(12)),
+            Text(
+              "Emojio couldn't start",
+              textAlign: TextAlign.center,
+              style: Toy.label(12),
+            ),
             const SizedBox(height: 10),
             Text(
-              'Run tools/bake-voices.html, then unzip the output into '
-              'app/assets/voices/ (must contain manifest.json).',
+              'Close Emojio and open it again.\n'
+              'Your saved songs are safe.',
               textAlign: TextAlign.center,
               style: Toy.label(8).copyWith(height: 1.6),
             ),
             const SizedBox(height: 16),
-            Text(
-              msg,
-              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            const SelectableText(
+              'Still stuck? brendan@madewithbestpractice.com',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
+            // The cause, for developers only.
+            if (kDebugMode) ...[
+              const SizedBox(height: 16),
+              Text(
+                msg,
+                style: const TextStyle(fontSize: 11, color: Colors.black54),
+              ),
+            ],
           ],
         ),
       ),

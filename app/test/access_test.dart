@@ -3,6 +3,7 @@ import 'package:emojio/monetization/access.dart';
 import 'package:emojio/monetization/paywall.dart';
 import 'package:emojio/monetization/purchases.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -57,6 +58,12 @@ void main() {
 
   testWidgets('UnlockSheet names the feature that opened it', (tester) async {
     var closed = false;
+    // The sheet retries a store that failed to set up; this one stays down.
+    const store = MethodChannel('purchases_flutter');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+        store, (_) => Future.error(PlatformException(code: '0')));
+    addTearDown(() => messenger.setMockMethodCallHandler(store, null));
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: UnlockSheet(
@@ -67,6 +74,7 @@ void main() {
       ),
     ));
     expect(find.text('MIDI KEYBOARDS IS PREMIUM'), findsOneWidget);
+    await tester.pumpAndSettle();
     // No product loaded in a test: the sheet says so instead of rendering empty.
     expect(find.textContaining("aren't available"), findsOneWidget);
     await tester.ensureVisible(find.text('Not now')); // the sheet scrolls

@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Tracks the reverse trial: Premium is free for the first [trialDays] days,
 /// then the app drops to the free tier (never to a wall). The first-launch
@@ -7,6 +11,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// on iOS — so deleting/reinstalling can't reset the trial, and no server is
 /// needed. (Guideline 3.1.1 sanctions a developer-run trial on a non-consumable.)
 ///
+/// Where the Keychain can't be used (-34018 when entitlements are missing), the
+/// timestamp goes in a file in app support instead. Without that the trial
+/// would start again at every launch and never end.
+///
 /// Not hardened against device-clock changes; that would need server-side
 /// validation, unnecessary for this app.
 class TrialManager {
@@ -14,31 +22,82 @@ class TrialManager {
   static const _key = 'emojio.trial_start_ms';
 
   final FlutterSecureStorage _store;
+  final Future<File> Function() _file;
+  final DateTime Function() _now;
   DateTime? _start;
 
-  TrialManager([FlutterSecureStorage? store]) : _store = store ?? const FlutterSecureStorage();
+  TrialManager({
+    FlutterSecureStorage? store,
+    Future<File> Function()? file,
+    DateTime Function()? now,
+  }) : _store = store ?? const FlutterSecureStorage(),
+       _file = file ?? _defaultFile,
+       _now = now ?? DateTime.now;
 
-  /// Reads the stored start, or stamps "now" on the very first launch.
+  static Future<File> _defaultFile() async =>
+      File('${(await getApplicationSupportDirectory()).path}/trial_start');
+
+  /// Reads the stored start, or stamps "now" on the very first launch. Never
+  /// throws: with nowhere to keep the start, this session runs as Premium.
   Future<void> ensureStarted() async {
-    final v = await _store.read(key: _key);
-    if (v == null) {
-      _start = DateTime.now();
-      await _store.write(key: _key, value: _start!.millisecondsSinceEpoch.toString());
-    } else {
-      final ms = int.tryParse(v);
-      _start = ms != null ? DateTime.fromMillisecondsSinceEpoch(ms) : DateTime.now();
+    int? ms;
+    var keychain = true;
+    try {
+      ms = int.tryParse(await _store.read(key: _key) ?? '');
+    } catch (e) {
+      debugPrint('trial: keychain unreadable: $e');
+      // Don't write there either: the real start may only be out of reach.
+      keychain = false;
+    }
+    if (ms != null) {
+      _start = DateTime.fromMillisecondsSinceEpoch(ms);
+      return;
+    }
+    ms = await _readFile();
+    final start = ms ?? _now().millisecondsSinceEpoch;
+    _start = DateTime.fromMillisecondsSinceEpoch(start);
+    if (keychain) {
+      try {
+        await _store.write(key: _key, value: '$start');
+        return;
+      } catch (e) {
+        debugPrint('trial: keychain unwritable: $e');
+      }
+    }
+    if (ms == null) await _writeFile(start);
+  }
+
+  Future<int?> _readFile() async {
+    try {
+      final f = await _file();
+      return await f.exists() ? int.tryParse(await f.readAsString()) : null;
+    } catch (e) {
+      debugPrint('trial: file unreadable: $e');
+      return null;
     }
   }
 
-  DateTime get _end => (_start ?? DateTime.now()).add(const Duration(days: trialDays));
+  Future<void> _writeFile(int ms) async {
+    try {
+      final f = await _file();
+      await f.parent.create(recursive: true);
+      await f.writeAsString('$ms');
+    } catch (e) {
+      debugPrint('trial: file unwritable: $e');
+    }
+  }
+
+  DateTime get _end =>
+      (_start ?? _now()).add(const Duration(days: trialDays));
 
   Duration get remaining {
-    final r = _end.difference(DateTime.now());
+    final r = _end.difference(_now());
     return r.isNegative ? Duration.zero : r;
   }
 
   bool get active => remaining > Duration.zero;
 
-  /// Whole days left, rounded up (so ">0" reads as "1 day left", not "0").
-  int get daysLeft => (remaining.inHours / 24).ceil();
+  /// Days left, rounded up, so the last hour still reads as "1 day", not "0".
+  int get daysLeft =>
+      (remaining.inMicroseconds / Duration.microsecondsPerDay).ceil();
 }
