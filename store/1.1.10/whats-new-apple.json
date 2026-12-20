@@ -1,0 +1,23 @@
+{
+  "en-US": {
+    "whatsNew": "A small maintenance update. Nothing changes in how the app works."
+  },
+  "es-MX": {
+    "whatsNew": "Una pequeña actualización de mantenimiento. Nada cambia en cómo funciona la app."
+  },
+  "pt-BR": {
+    "whatsNew": "Uma pequena atualização de manutenção. Nada muda no funcionamento do app."
+  },
+  "ja": {
+    "whatsNew": "小さなメンテナンスアップデートです。アプリの機能や使い方に変更はありません。"
+  },
+  "ko": {
+    "whatsNew": "작은 유지 관리 업데이트입니다. 앱의 작동 방식은 바뀌지 않습니다."
+  },
+  "de-DE": {
+    "whatsNew": "Ein kleines Wartungsupdate. An der Funktionsweise der App ändert sich nichts."
+  },
+  "fr-FR": {
+    "whatsNew": "Une petite mise à jour de maintenance. Rien ne change dans le fonctionnement de l’app."
+  }
+}
