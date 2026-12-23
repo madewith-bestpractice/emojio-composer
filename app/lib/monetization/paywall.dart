@@ -78,9 +78,6 @@ class _UnlockSheetState extends State<UnlockSheet> {
     if (_p.unlocked && !_ownedAtOpen) widget.onClose();
   }
 
-  /// Keeps a long label or a large text size inside the sheet.
-  Widget _fit(Widget button) => FittedBox(fit: BoxFit.scaleDown, child: button);
-
   Widget _restoreButton({bool primary = false}) => _p.restoring
       ? const Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
@@ -97,6 +94,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
             color: primary ? Toy.highlight : Colors.white,
             textColor: Toy.text,
             fontSize: (primary ? 10 : 9) * _copy.labelScale,
+            fontFamily: _copy.fontFamily,
             onPressed: _p.restore,
           ),
         );
@@ -239,6 +237,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
               color: Toy.highlight,
               textColor: Toy.text,
               fontSize: 9 * _copy.labelScale,
+              fontFamily: _copy.fontFamily,
               onPressed: _p.reload,
             ),
           ),
@@ -254,6 +253,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
         emoji: '✨',
         color: Toy.accent,
         fontSize: 11 * _copy.labelScale,
+        fontFamily: _copy.fontFamily,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         onPressed: _p.buy,
       ),
@@ -264,7 +264,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
   Widget build(BuildContext context) {
     _copy = PaywallCopy.of(context);
     return DefaultTextStyle.merge(
-      style: TextStyle(locale: _copy.locale),
+      style: _copy.style(const TextStyle()),
       child: _p.unlocked ? _owned() : _offer(),
     );
   }
@@ -400,6 +400,16 @@ Future<bool> presentTrialOver(BuildContext context) async =>
     ) ??
     false;
 
+/// Keeps a button with a long label, or at a large text size, inside its
+/// space. The padding is for the button's hard shadow, which FittedBox clips.
+Widget _fit(Widget button) => FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 3),
+    child: button,
+  ),
+);
+
 class TrialOverNote extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback onSeePremium;
@@ -441,13 +451,13 @@ class TrialOverNote extends StatelessWidget {
             line(copy.trialOverKept),
             line(copy.trialOverPremium),
             const SizedBox(height: 20),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: ToyButton(
+            _fit(
+              ToyButton(
                 label: copy.keepComposing,
                 color: Toy.highlight,
                 textColor: Toy.text,
                 fontSize: 10 * copy.labelScale,
+                fontFamily: copy.fontFamily,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 13,
@@ -484,13 +494,17 @@ class TrialBanner extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: LayoutBuilder(
-          builder: (context, box) => _ribbon(copy, box.maxWidth),
+          builder: (context, box) => _ribbon(
+            copy,
+            box.maxWidth,
+            MediaQuery.textScalerOf(context).scale(10) > 13,
+          ),
         ),
       ),
     );
   }
 
-  Widget _ribbon(PaywallCopy copy, double width) => Padding(
+  Widget _ribbon(PaywallCopy copy, double width, bool large) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     child: Row(
       children: [
@@ -501,13 +515,13 @@ class TrialBanner extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: width * 0.6),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: ToyButton(
+          constraints: BoxConstraints(maxWidth: width * (large ? 0.45 : 0.55)),
+          child: _fit(
+            ToyButton(
               label: copy.keepPremium,
               color: Toy.accent,
               fontSize: 9 * copy.labelScale,
+              fontFamily: copy.fontFamily,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               onPressed: onTap,
             ),

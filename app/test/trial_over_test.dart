@@ -2,6 +2,7 @@ import 'package:emojio/main.dart';
 import 'package:emojio/monetization/paywall.dart';
 import 'package:emojio/splash.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_purchases.dart';
@@ -28,11 +29,23 @@ class _Store extends FakePurchaseManager {
     customerKnown = known;
     unlocked = owned;
   }
+
+  /// How often boot has asked, which shows it got as far as the note.
+  int asked = 0;
+  @override
+  bool get customerKnown {
+    asked++;
+    return super.customerKnown;
+  }
+
   @override
   Future<void> init() async {}
 }
 
 void main() {
+  // A string the bundle cached in one test never arrives in the next.
+  setUp(rootBundle.clear);
+
   Future<void> boot(WidgetTester tester, _Trial trial, _Store store) async {
     tester.view.physicalSize = const Size(820, 1180);
     tester.view.devicePixelRatio = 1;
@@ -63,7 +76,11 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 50));
     }
+    // The rest of boot looks for a demo file: real I/O, so real time.
     for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
@@ -82,7 +99,9 @@ void main() {
     expect(find.byType(TrialOverNote), findsNothing);
     expect(find.byType(UnlockSheet), findsNothing, reason: 'no upsell chain');
 
-    await boot(tester, trial, _Store());
+    final again = _Store();
+    await boot(tester, trial, again);
+    expect(again.asked, greaterThan(0));
     expect(find.byType(TrialOverNote), findsNothing);
   });
 
@@ -99,7 +118,9 @@ void main() {
     tester,
   ) async {
     final trial = _Trial(due: true);
-    await boot(tester, trial, _Store(known: false));
+    final store = _Store(known: false);
+    await boot(tester, trial, store);
+    expect(store.asked, greaterThan(0));
     expect(find.byType(TrialOverNote), findsNothing);
     expect(trial.due, isTrue, reason: 'left for a launch that knows');
   });

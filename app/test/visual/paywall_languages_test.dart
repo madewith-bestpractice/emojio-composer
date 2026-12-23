@@ -48,6 +48,7 @@ void main() {
       'Apple Color Emoji',
       '/System/Library/Fonts/Apple Color Emoji.ttc',
     );
+    await _font('CupertinoSystemText', '/System/Library/Fonts/SFNS.ttf');
     await _font('Kana', '/System/Library/Fonts/ヒラギノ角ゴシック W4.ttc');
     await _font('Hangul', '/System/Library/Fonts/AppleSDGothicNeo.ttc');
   });

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
@@ -96,13 +97,22 @@ class PaywallCopy {
     required this.seePremium,
   });
 
-  /// Japanese and Korean fall back from the wide pixel font to the system's,
-  /// which is much smaller at the same size.
-  double get labelScale =>
-      const {'ja', 'ko'}.contains(locale.languageCode) ? 1.45 : 1;
+  /// The pixel font has no Japanese or Korean, and mixing it in leaves huge
+  /// Latin words and gaping spaces. Those two use the system font throughout...
+  String? get fontFamily => !const {'ja', 'ko'}.contains(locale.languageCode)
+      ? null
+      : switch (defaultTargetPlatform) {
+          TargetPlatform.iOS => 'CupertinoSystemText',
+          TargetPlatform.macOS => '.AppleSystemUIFont',
+          _ => 'sans-serif',
+        };
+
+  /// ...which is much narrower than the pixel font at the same size.
+  double get labelScale => fontFamily == null ? 1 : 1.45;
 
   /// [style] in this language, so Japanese gets Japanese character forms.
-  TextStyle style(TextStyle style) => style.copyWith(locale: locale);
+  TextStyle style(TextStyle style) =>
+      style.copyWith(locale: locale, fontFamily: fontFamily);
 
   /// The toy label style, sized and set for this language.
   TextStyle label(double size, [Color color = Toy.text]) =>

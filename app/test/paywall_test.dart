@@ -53,7 +53,7 @@ void main() {
       expect(text('Get Premium — 4,99 €'), findsOneWidget);
       expect(text('one-time purchase'), findsOneWidget);
       expect(text('No subscription'), findsOneWidget);
-      for (final f in PremiumFeature.values) {
+      for (final f in PremiumFeature.offered) {
         expect(text(PaywallCopy.all.first.title(f)), findsWidgets);
       }
       expect(text('Restore Purchase'), findsOneWidget);
