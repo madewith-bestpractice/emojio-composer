@@ -12,7 +12,7 @@ Submit 1.1.11 (23) for iOS and Mac with the new icon, subtitle and iPhone/iPad k
 - Play: experiment "Icon: singing note vs current (Dec 2026)" saved as a DRAFT (experiment 7711442802308778191; Console account is /u/2).
 
 ## Next
-1. Confirm both uploads arrived (build 23, `asc_status.py` / `ios_release.py wait`). If one is missing, upload that package again with `bp-tools/store-api/upload_ios.sh`.
+1. Both uploads finished with no errors on 2026-12-22; Apple then processes build 23.
 2. For each of IOS and MAC_OS: `ios_release.py 6789785325 1.1.11 wait --build 23 --platform <P> --send`, then `check`, then `submit --send`.
 3. Play: Brendan must answer the AI asset declaration (Claude drew the icon; the AI label was recommended). Then Save, and send for review from Publishing overview. Check nothing else is in review first.
 4. Once Apple shows both builds: delete `app/build`.
