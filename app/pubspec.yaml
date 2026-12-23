@@ -82,20 +82,22 @@ flutter_launcher_icons:
   # padded transparent logo rather than the full-bleed square. logo.png already
   # carries its own padding; the default 16% inset on top of it would shrink the
   # notes to ~50% of the visible area vs 68% on the store listing, so trim it.
-  # Dec 2026 icon: navy notes with smiling faces on a teal gradient. icon_bg.png
-  # is that gradient alone and logo.png the notes alone, both split out of
-  # app_icon.png.
+  # The big singing note: one eighth note whose head is a face. Every source here
+  # is drawn by store/icon/make_icon.py; change the shapes there, not the PNGs.
   adaptive_icon_background: "assets/branding/icon_bg.png"
   adaptive_icon_foreground: "assets/branding/logo.png"
   adaptive_icon_foreground_inset: 5
+  adaptive_icon_monochrome: "../store/icon/icon-mono.png"
   ios: true
+  image_path_ios_dark_transparent: "../store/icon/icon-dark.png"
+  image_path_ios_tinted_grayscale: "../store/icon/icon-tinted.png"
   remove_alpha_ios: true # iOS icons must be opaque
   macos:
     generate: true
     image_path: "assets/branding/app_icon.png"
 
 # Native launch screen: `dart run flutter_native_splash:create`
-# The icon teal with the notes logo centred; the in-app splash, the same logo
+# The icon teal with the singing-note logo centred; the in-app splash, the same logo
 # tiled on the same teal, follows during boot.
 flutter_native_splash:
   color: "#1bd8b0" # Toy.brand, the icon teal
