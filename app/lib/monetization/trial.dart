@@ -67,6 +67,43 @@ class TrialManager {
     if (ms == null) await _writeFile(start);
   }
 
+  // A note is owed to anyone seen inside the trial. Someone whose trial was
+  // over before this note existed is never told about it now.
+  Future<File> _noteFile() async => File('${(await _file()).path}_note');
+
+  /// Remembers to explain the end of the trial when it comes.
+  Future<void> oweEndNote() async {
+    try {
+      final f = await _noteFile();
+      await f.parent.create(recursive: true);
+      await f.writeAsString('due');
+    } catch (e) {
+      debugPrint('trial: note unwritable: $e');
+    }
+  }
+
+  /// Whether the trial has ended without that being explained yet.
+  Future<bool> endNoteDue() async {
+    try {
+      return !active && await (await _noteFile()).exists();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The note was shown, or Premium is owned and there is nothing to explain.
+  /// False if that couldn't be recorded: better unsaid than said every launch.
+  Future<bool> settleEndNote() async {
+    try {
+      final f = await _noteFile();
+      if (await f.exists()) await f.delete();
+      return true;
+    } catch (e) {
+      debugPrint('trial: note undeletable: $e');
+      return false;
+    }
+  }
+
   Future<int?> _readFile() async {
     try {
       final f = await _file();
@@ -87,8 +124,7 @@ class TrialManager {
     }
   }
 
-  DateTime get _end =>
-      (_start ?? _now()).add(const Duration(days: trialDays));
+  DateTime get _end => (_start ?? _now()).add(const Duration(days: trialDays));
 
   Duration get remaining {
     final r = _end.difference(_now());

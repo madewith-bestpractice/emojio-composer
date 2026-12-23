@@ -87,4 +87,29 @@ void main() {
     await later.ensureStarted();
     expect(later.active, isFalse);
   });
+
+  group('the note after the trial', () {
+    test('is due once, to someone who had the trial', () async {
+      final k = FakeKeychain();
+      final first = trial(k);
+      await first.ensureStarted();
+      await first.oweEndNote();
+      expect(await first.endNoteDue(), isFalse, reason: 'still running');
+      now = now.add(const Duration(days: 3, minutes: 1));
+      final after = trial(k);
+      await after.ensureStarted();
+      expect(await after.endNoteDue(), isTrue);
+      expect(await after.settleEndNote(), isTrue);
+      expect(await after.endNoteDue(), isFalse);
+    });
+
+    test('is never due to someone whose trial ended long ago', () async {
+      final k = FakeKeychain();
+      await trial(k).ensureStarted();
+      now = now.add(const Duration(days: 90));
+      final later = trial(k);
+      await later.ensureStarted();
+      expect(await later.endNoteDue(), isFalse);
+    });
+  });
 }

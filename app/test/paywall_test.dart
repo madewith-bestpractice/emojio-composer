@@ -1,5 +1,8 @@
 import 'package:emojio/monetization/access.dart';
 import 'package:emojio/monetization/paywall.dart';
+import 'package:emojio/monetization/paywall_copy.dart';
+import 'package:emojio/monetization/purchases.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +41,11 @@ void main() {
     description: 'text containing "$s"',
   );
 
+  Finder selectable(String s) => find.byWidgetPredicate(
+    (w) => w is SelectableText && (w.data ?? '').contains(s),
+    description: 'selectable text containing "$s"',
+  );
+
   testWidgets(
     'shows the real store price, one-time wording and every benefit',
     (tester) async {
@@ -45,8 +53,8 @@ void main() {
       expect(text('Get Premium — 4,99 €'), findsOneWidget);
       expect(text('one-time purchase'), findsOneWidget);
       expect(text('No subscription'), findsOneWidget);
-      for (final f in PremiumFeature.values) {
-        expect(text(f.title), findsWidgets);
+      for (final f in PremiumFeature.offered) {
+        expect(text(PaywallCopy.all.first.title(f)), findsWidgets);
       }
       expect(text('Restore Purchase'), findsOneWidget);
       expect(text('Terms of Use'), findsOneWidget);
@@ -167,9 +175,74 @@ void main() {
   testWidgets('an old failure is gone when the sheet opens again', (
     tester,
   ) async {
-    final p = FakePurchaseManager()..error = 'store said no';
+    final p = FakePurchaseManager()
+      ..error = 'store said no'
+      ..note = PurchaseNote.failed;
     await open(tester, p);
     expect(text("didn't go through"), findsNothing);
     expect(text('Get Premium'), findsOneWidget);
   });
+
+  testWidgets('paid but not unlocked: says so, and offers Restore, not Buy', (
+    tester,
+  ) async {
+    final p = FakePurchaseManager(buyOutcome: BuyOutcome.paidNotUnlocked);
+    await open(tester, p);
+    await tester.tap(text('Get Premium'));
+    await tester.pump();
+    expect(selectable('Your payment went through'), findsOneWidget);
+    expect(text('Get Premium'), findsNothing, reason: 'never sold twice');
+    expect(find.text('RESTORE PURCHASE'), findsOneWidget);
+    expect(closes, 0);
+
+    // A restore that finds nothing points to a person.
+    await tester.tap(find.text('RESTORE PURCHASE'));
+    await tester.pump();
+    expect(
+      selectable('write to brendan@madewithbestpractice.com'),
+      findsOneWidget,
+    );
+    expect(text('No earlier purchase'), findsNothing);
+
+    p.ownedOnStore = true;
+    await tester.tap(find.text('RESTORE PURCHASE'));
+    await tester.pump();
+    expect(closes, 1);
+  });
+
+  testWidgets('paid but not unlocked is still said when the sheet reopens', (
+    tester,
+  ) async {
+    await open(tester, FakePurchaseManager()..paidNotUnlocked = true);
+    expect(selectable('Your payment went through'), findsOneWidget);
+    expect(text('Get Premium'), findsNothing);
+  });
+
+  testWidgets('an offline restore says so even when the store never loaded', (
+    tester,
+  ) async {
+    final p = FakePurchaseManager(sellable: false)
+      ..restoreFails = PurchaseNote.restoreOffline;
+    await open(tester, p);
+    await tester.tap(text('Restore Purchase'));
+    await tester.pump();
+    expect(text("Couldn't reach the store to look for"), findsOneWidget);
+  });
+
+  testWidgets('Apple Pencil is offered everywhere but Android', (tester) async {
+    await open(tester, FakePurchaseManager());
+    expect(
+      text('Pencil'),
+      defaultTargetPlatform == TargetPlatform.android
+          ? findsNothing
+          : findsOneWidget,
+    );
+    await open(tester, FakePurchaseManager()..unlocked = true);
+    expect(
+      text('Pencil'),
+      defaultTargetPlatform == TargetPlatform.android
+          ? findsNothing
+          : findsOneWidget,
+    );
+  }, variant: TargetPlatformVariant.all());
 }

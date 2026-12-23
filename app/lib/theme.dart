@@ -32,6 +32,7 @@ class ToyButton extends StatefulWidget {
   final Color textColor;
   final VoidCallback? onPressed;
   final double fontSize;
+  final String? fontFamily; // for a language the pixel font has no letters for
   final EdgeInsets padding;
   final double radius; // corner radius: 30 = pill, smaller = squircle chip
   final String? tooltip; // accessible name + long-press hint (needed for icon-only chips)
@@ -45,6 +46,7 @@ class ToyButton extends StatefulWidget {
     this.textColor = Colors.white,
     required this.onPressed,
     this.fontSize = 9,
+    this.fontFamily,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     this.radius = 30,
     this.tooltip,
@@ -95,7 +97,9 @@ class _ToyButtonState extends State<ToyButton> {
               if (widget.label != null) const SizedBox(width: 6),
             ],
             if (widget.label != null)
-              Text(widget.label!.toUpperCase(), style: Toy.label(widget.fontSize, widget.textColor)),
+              Text(widget.label!.toUpperCase(),
+                  style: Toy.label(widget.fontSize, widget.textColor)
+                      .copyWith(fontFamily: widget.fontFamily)),
             if (widget.locked) ...[
               const SizedBox(width: 6),
               Text('🔒', style: TextStyle(fontSize: widget.fontSize)),
