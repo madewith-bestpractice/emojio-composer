@@ -1,4 +1,4 @@
-# 1.1.11 store changes (proposed 2026-12-22, nothing sent)
+# 1.1.11 store changes (proposed 2026-12-22, text sent to App Store 1.1.11 on 2026-12-22; Play text not sent)
 
 Goes with the new icon. Builds on `store/aso-2026-12.md` (branch `grow/web-app-door-and-rate-link`), adding rank data.
 
