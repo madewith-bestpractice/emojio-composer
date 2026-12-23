@@ -311,10 +311,30 @@ class _HarnessPageState extends State<HarnessPage>
       _initDeepLinks();
       await loadStoreDemo();
       final demo = storeDemo;
-      if (demo != null) await _runStoreDemo(demo);
+      if (demo != null) {
+        await _runStoreDemo(demo);
+      } else {
+        await _explainTrialEnd();
+      }
     } catch (e, st) {
       debugPrint('boot failed: $e\n$st');
       setState(() => _bootError = '$e');
+    }
+  }
+
+  /// Says once, on the first launch after the trial, what changed and what
+  /// stays free. Waits for a launch where the store has said Premium isn't
+  /// owned, so a buyer is never told their days are over.
+  Future<void> _explainTrialEnd() async {
+    if (_purchases.unlocked) {
+      await _trial.settleEndNote();
+    } else if (_trial.active) {
+      await _trial.oweEndNote();
+    } else if (_purchases.customerKnown &&
+        await _trial.endNoteDue() &&
+        await _trial.settleEndNote() &&
+        mounted) {
+      if (await presentTrialOver(context) && mounted) _openPaywall();
     }
   }
 
