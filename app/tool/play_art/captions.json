@@ -1,0 +1,75 @@
+{
+  "about": "Captions for the Google Play pictures, one block per listing language. frame.py refuses words Play rejects. es-US uses es-419's.",
+  "order": ["play", "place", "picker", "library", "export", "midi"],
+  "premium": ["midi"],
+  "en-US": {
+    "banner": "Make music with emoji",
+    "badge": "PREMIUM",
+    "play": ["Make music with emoji", "Every sticker is an instrument"],
+    "place": ["Tap to place. Press play.", "No music reading needed"],
+    "picker": ["152 emoji to play", "Faces, animals, music and drums included. More with Premium."],
+    "library": ["Save your songs. Share a link.", "Keep 3 songs, or as many as you like with Premium"],
+    "export": ["Turn your song into a video", "MP4 video with Premium. WAV audio for everyone."],
+    "midi": ["Plug in a MIDI keyboard", "USB or Bluetooth. Play live and record."]
+  },
+  "es-419": {
+    "banner": "Haz música con emoji",
+    "badge": "PREMIUM",
+    "play": ["Haz música con emoji", "Cada sticker es un instrumento"],
+    "place": ["Toca, coloca y dale play", "No necesitas leer partituras"],
+    "picker": ["152 emoji para tocar", "Caras, animales, música y batería incluidos. Más con Premium."],
+    "library": ["Guarda tus canciones. Comparte un enlace.", "Guarda 3 canciones, o todas las que quieras con Premium"],
+    "export": ["Convierte tu canción en video", "Video MP4 con Premium. Audio WAV para todos."],
+    "midi": ["Conecta un teclado MIDI", "USB o Bluetooth. Toca y graba en vivo."]
+  },
+  "pt-BR": {
+    "banner": "Faça música com emoji",
+    "badge": "PREMIUM",
+    "play": ["Faça música com emoji", "Cada figurinha é um instrumento"],
+    "place": ["Toque, coloque e dê play", "Não precisa ler partitura"],
+    "picker": ["152 emoji para tocar", "Rostos, animais, música e bateria incluídos. Mais com o Premium."],
+    "library": ["Salve suas músicas. Compartilhe um link.", "Guarde 3 músicas, ou quantas quiser com o Premium"],
+    "export": ["Transforme sua música em vídeo", "Vídeo MP4 com o Premium. Áudio WAV para todos."],
+    "midi": ["Conecte um teclado MIDI", "USB ou Bluetooth. Toque e grave ao vivo."]
+  },
+  "ja-JP": {
+    "banner": "絵文字で<wbr>音楽をつくろう",
+    "badge": "PREMIUM",
+    "play": ["絵文字で音楽を<wbr>つくろう", "スタンプの<wbr>ひとつひとつが楽器"],
+    "place": ["タップで置いて、<wbr>再生するだけ", "楽譜が読めなくても大丈夫"],
+    "picker": ["152種類の絵文字を<wbr>鳴らそう", "顔、動物、音楽、ドラムは<wbr>はじめから。<wbr>Premiumでもっと。"],
+    "library": ["曲を保存して、<wbr>リンクで共有", "保存は3曲まで。<wbr>Premiumなら何曲でも。"],
+    "export": ["曲を動画にしよう", "MP4動画はPremium。<wbr>WAV音声はどなたでも。"],
+    "midi": ["MIDIキーボードを<wbr>つなごう", "USBでもBluetoothでも。<wbr>演奏も録音も。"]
+  },
+  "de-DE": {
+    "banner": "Mach Musik mit Emoji",
+    "badge": "PREMIUM",
+    "play": ["Mach Musik mit Emoji", "Jeder Sticker ist ein Instrument"],
+    "place": ["Antippen, platzieren, abspielen", "Ganz ohne Notenlesen"],
+    "picker": ["152 Emoji zum Spielen", "Gesichter, Tiere, Musik und Drums sind dabei. Mehr mit Premium."],
+    "library": ["Songs speichern. Link teilen.", "3 Songs speichern, mit Premium so viele du willst"],
+    "export": ["Mach aus deinem Song ein Video", "MP4-Video mit Premium. WAV-Audio für alle."],
+    "midi": ["Schließ ein MIDI-Keyboard an", "USB oder Bluetooth. Live spielen und aufnehmen."]
+  },
+  "fr-FR": {
+    "banner": "Fais de la musique en emoji",
+    "badge": "PREMIUM",
+    "play": ["Fais de la musique en emoji", "Chaque sticker est un instrument"],
+    "place": ["Touche, place, écoute", "Pas besoin de lire la musique"],
+    "picker": ["152 emoji à jouer", "Visages, animaux, musique et batterie inclus. Encore plus avec Premium."],
+    "library": ["Garde tes morceaux. Partage un lien.", "Garde 3 morceaux, ou autant que tu veux avec Premium"],
+    "export": ["Transforme ton morceau en vidéo", "Vidéo MP4 avec Premium. Audio WAV pour tous."],
+    "midi": ["Branche un clavier MIDI", "USB ou Bluetooth. Joue et enregistre en direct."]
+  },
+  "ko-KR": {
+    "banner": "이모지로 음악을 만들어요",
+    "badge": "PREMIUM",
+    "play": ["이모지로 음악을 만들어요", "스티커 하나하나가 악기예요"],
+    "place": ["톡 놓고, 재생하면 끝", "악보를 몰라도 괜찮아요"],
+    "picker": ["152가지 이모지로 연주해요", "얼굴, 동물, 음악, 드럼은 기본 포함. Premium으로 더 많이."],
+    "library": ["노래를 저장하고 링크로 공유해요", "3곡까지 저장, Premium이면 원하는 만큼"],
+    "export": ["내 노래를 영상으로", "MP4 영상은 Premium, WAV 오디오는 누구나"],
+    "midi": ["MIDI 키보드를 연결해요", "USB나 블루투스로. 연주하고 녹음해요."]
+  }
+}
