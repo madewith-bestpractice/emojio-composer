@@ -27,6 +27,22 @@ class Note {
 /// phone staff gets less so its rows aren't squeezed to nothing.
 double staffMarginY(double height) => (height * 0.06).clamp(16.0, 40.0);
 
+/// Set space above the top row and below the bottom one, in place of
+/// [staffMarginY]'s share of the height.
+typedef StaffMargins = ({double top, double bottom});
+
+/// Where the rows sit on a staff [height] tall: the first row's y, and the
+/// space between two rows.
+({double top, double stepY}) staffRows(
+  double height,
+  int rows, [
+  StaffMargins? margins,
+]) {
+  final m = staffMarginY(height);
+  final (:top, :bottom) = margins ?? (top: m, bottom: m);
+  return (top: top, stepY: (height - top - bottom) / (rows - 1));
+}
+
 /// The staff height whose rows come out exactly [stepY] apart, margins
 /// included (the inverse of [StaffMetrics]'s row spacing).
 double staffHeightForStep(double stepY, int rows) {
@@ -105,9 +121,9 @@ class StaffMetrics {
     double? foldX,
     double foldGap = 0,
     double? maxNoteToStep,
+    StaffMargins? margins,
   }) {
-    final marginY = staffMarginY(size.height);
-    final stepY = (size.height - marginY * 2) / (rows - 1);
+    final (top: marginY, :stepY) = staffRows(size.height, rows, margins);
     final folded = foldX != null && fixedStepX == null && cols >= 2;
     final split = folded ? cols ~/ 2 : cols;
     final gap = folded ? foldGap : 0.0;
@@ -182,6 +198,7 @@ class StaffSpec {
     this.foldX,
     this.foldGap = 0,
     this.maxNoteToStep,
+    this.margins,
   });
 
   final double padLeft;
@@ -190,6 +207,7 @@ class StaffSpec {
   final double? foldX;
   final double foldGap;
   final double? maxNoteToStep;
+  final StaffMargins? margins;
 
   StaffMetrics metrics(Size size, int cols, int rows) => StaffMetrics.of(
     size,
@@ -201,6 +219,7 @@ class StaffSpec {
     foldX: foldX,
     foldGap: foldGap,
     maxNoteToStep: maxNoteToStep,
+    margins: margins,
   );
 }
 
@@ -227,6 +246,7 @@ class StaffPainter extends CustomPainter {
   final double foldGap;
   final double? maxNoteToStep; // cap notes to this many column widths
   final double padRight; // room after the last step for the end repeat
+  final StaffMargins? margins; // set space above and below the rows
 
   StaffPainter({
     required this.notes,
@@ -248,6 +268,7 @@ class StaffPainter extends CustomPainter {
     this.foldGap = 0,
     this.maxNoteToStep,
     this.padRight = 0,
+    this.margins,
   });
 
   @override
@@ -263,6 +284,7 @@ class StaffPainter extends CustomPainter {
       foldX: foldX,
       foldGap: foldGap,
       maxNoteToStep: maxNoteToStep,
+      margins: margins,
     );
     // The scrolling grid (no gutter) runs its staff lines edge-to-edge so they
     // meet the pinned gutter flush; the full staff insets them. Split over a
@@ -302,7 +324,14 @@ class StaffPainter extends CustomPainter {
       }
     }
 
-    paintStaffLines(canvas, lineL, lineR, m.stepY, m.marginY, size.height);
+    paintStaffLines(
+      canvas,
+      lineL,
+      lineR,
+      m.stepY,
+      m.marginY,
+      _linesEnd(size.height, margins),
+    );
     _paintEndRepeat(canvas, lineR, m);
 
     // Treble clef (Free mode) or per-row pitch labels (scale mode).
@@ -368,7 +397,12 @@ class StaffPainter extends CustomPainter {
     // Notes
     final size0 = m.noteSize;
     for (final n in notes) {
-      final c = m.cellCenter(n.gridX, n.gridY);
+      var c = m.cellCenter(n.gridX, n.gridY);
+      // Slim set margins would cut the top off a sticker on the first row, so
+      // it's drawn just low enough to be whole.
+      if (margins != null) {
+        c = Offset(c.dx, math.max(c.dy, size0 * 0.45));
+      }
       final active = isPlaying && n.gridX == currentStep;
 
       double scale = 1;
@@ -446,23 +480,33 @@ class StaffGutterPainter extends CustomPainter {
   final bool showClef;
   final bool isPlaying;
   final int tMs;
+  final StaffMargins? margins;
+  final double lineLeft; // where the staff lines start
   StaffGutterPainter({
     required this.rows,
     this.rowLabels,
     this.showClef = true,
     this.isPlaying = false,
     this.tMs = 0,
+    this.margins,
+    this.lineLeft = 20,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0 || rows < 2) return;
-    final marginY = staffMarginY(size.height);
-    final stepY = (size.height - marginY * 2) / (rows - 1);
+    final (top: marginY, :stepY) = staffRows(size.height, rows, margins);
     canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
 
     // Line stubs that meet the scrolling grid flush at the right edge.
-    paintStaffLines(canvas, 20, size.width, stepY, marginY, size.height);
+    paintStaffLines(
+      canvas,
+      lineLeft,
+      size.width,
+      stepY,
+      marginY,
+      _linesEnd(size.height, margins),
+    );
     if (showClef) {
       paintClef(
         canvas,
@@ -496,8 +540,15 @@ class StaffGutterPainter extends CustomPainter {
       old.isPlaying ||
       old.rows != rows ||
       old.showClef != showClef ||
+      old.margins != margins ||
+      old.lineLeft != lineLeft ||
       old.rowLabels != rowLabels;
 }
+
+/// How far down the paper the ruled lines go: all the way, except that set
+/// margins can hold a home indicator, where a line would look like a row.
+double _linesEnd(double height, StaffMargins? margins) =>
+    margins == null ? height : height - margins.bottom;
 
 /// The staff's ruled lines: the five treble-staff lines, carried on every
 /// other row down to [height] ([staffLineYs]). Shared so the grid, the pinned
@@ -543,7 +594,12 @@ class TornEdgePainter extends CustomPainter {
   /// Row count, so the staff lines can be carried across the torn paper and
   /// cut off by the rip itself.
   final int rows;
-  const TornEdgePainter({required this.rows, this.paper = Colors.white});
+  final StaffMargins? margins;
+  const TornEdgePainter({
+    required this.rows,
+    this.paper = Colors.white,
+    this.margins,
+  });
 
   // Deterministic ragged silhouette (0 = tear pulled in, 1 = paper reaches far).
   static const _jag = <double>[
@@ -585,6 +641,10 @@ class TornEdgePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Sideways, a ruled bar can run along the top of the staff: stay off it.
+    if (margins != null) {
+      canvas.clipRect(Rect.fromLTRB(-20, 0, size.width + 20, size.height));
+    }
     final path = _tear(size);
     // Shadow the torn paper casts onto the notes scrolling under it.
     canvas.drawPath(
@@ -602,21 +662,21 @@ class TornEdgePainter extends CustomPainter {
     if (rows < 2 || size.height <= 0) return;
     canvas.save();
     canvas.clipPath(path);
-    final marginY = staffMarginY(size.height);
+    final (top: marginY, :stepY) = staffRows(size.height, rows, margins);
     paintStaffLines(
       canvas,
       0,
       size.width,
-      (size.height - marginY * 2) / (rows - 1),
+      stepY,
       marginY,
-      size.height,
+      _linesEnd(size.height, margins),
     );
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant TornEdgePainter old) =>
-      old.paper != paper || old.rows != rows;
+      old.paper != paper || old.rows != rows || old.margins != margins;
 }
 
 // Soft rainbow that slowly rotates over the treble clef while a song plays.

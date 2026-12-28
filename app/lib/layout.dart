@@ -11,6 +11,18 @@ import 'package:flutter/widgets.dart';
 /// (about 466 wide) and a narrow iPad Split View pane all land here.
 const double kCompactBelow = 600;
 
+/// A phone on its side: no taller than this...
+const double kSidewaysBelow = 500;
+
+/// ...and at least this much longer than it is wide. A phone is (16:9 is the
+/// squarest); a closed iPhone Duo (about 1.45) isn't, and keeps standing up.
+const double kPhoneAspect = 1.6;
+
+/// Whether a window of [size] is a phone's, either way up.
+bool isPhoneShaped(Size size) =>
+    size.shortestSide < kSidewaysBelow &&
+    size.longestSide >= size.shortestSide * kPhoneAspect;
+
 /// The band kept clear around a fold: nothing tappable and no note inside it.
 const double kFoldBand = 32;
 
@@ -31,6 +43,11 @@ const double kStaffFoldGap = 48;
 enum ComposerPose {
   /// The phone composer: header, palette, then a staff that scrolls sideways.
   compact,
+
+  /// A phone on its side: the bars stand at the edges, controls on the left
+  /// and stickers on the right, so the staff between them gets the full
+  /// height. The staff still scrolls sideways.
+  sideways,
 
   /// The tablet composer: header, palette, then a staff that shows all 16
   /// steps. An iPad in landscape, a Mac window, and an open iPhone Duo held
@@ -72,7 +89,13 @@ class ComposerLayout {
     EdgeInsets padding = EdgeInsets.zero,
   }) {
     if (size.shortestSide < kCompactBelow) {
-      return ComposerLayout._(ComposerPose.compact, size, null);
+      return ComposerLayout._(
+        size.width > size.height && isPhoneShaped(size)
+            ? ComposerPose.sideways
+            : ComposerPose.compact,
+        size,
+        null,
+      );
     }
     if (size.width > size.height) {
       final fold = _fold(features, size, vertical: true);
@@ -110,6 +133,7 @@ class ComposerLayout {
   );
 
   bool get compact => pose == ComposerPose.compact;
+  bool get sideways => pose == ComposerPose.sideways;
 
   /// The vertical fold band in [ComposerPose.regular], if the display has one.
   Rect? get verticalBand => pose == ComposerPose.regular ? band : null;
@@ -160,18 +184,25 @@ class ComposerLayout {
   String toString() => 'ComposerLayout($pose, $size, band: $band)';
 }
 
-/// The orientations to ask for at a window of [size]: a phone-sized window
-/// stands upright (on its side there's no height left for 15 staff rows), a
-/// roomier one composes in landscape. iPad, the Mac and an iPhone Duo's inner
-/// display ignore the request, and the layout copes with any shape anyway.
+/// The orientations to ask for at a window of [size]: a phone turns freely but
+/// never upside down; another small window (a closed iPhone Duo) stands
+/// upright; a roomier one composes in landscape. iPad, the Mac and an iPhone
+/// Duo's inner display ignore the request, and the layout copes with any shape
+/// anyway.
 List<DeviceOrientation> preferredOrientationsFor(Size size) =>
-    size.shortestSide < kCompactBelow
+    isPhoneShaped(size)
+    ? const [
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]
+    : size.shortestSide < kCompactBelow
     ? const [DeviceOrientation.portraitUp]
     : const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
 
 /// Re-asks for [preferredOrientationsFor] whenever the window changes size
 /// enough to change the answer. An iPhone Duo moves the app between its outer
-/// display (phone-sized: portrait) and its inner one (roomy) as it folds; the
+/// display (small: portrait) and its inner one (roomy) as it folds; the
 /// choice made at launch would otherwise follow the app onto the wrong one.
 class OrientationPolicy extends StatefulWidget {
   const OrientationPolicy({super.key, required this.child});

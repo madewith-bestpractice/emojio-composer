@@ -6,9 +6,10 @@ import 'access.dart';
 import 'purchases.dart';
 
 /// The words on Emojio's purchase surfaces (the Premium sheet, the trial
-/// ribbon and the note after the trial), in every language the store listings
-/// have. The rest of the app is in English and has no localization framework;
-/// this one class is all the paywall needs. Prices never live here: they come
+/// ribbon and the note after the trial), and the two on a sideways phone's
+/// panels, in every language the store listings have. The rest of the app is
+/// in English and has no localization framework; this one class is all they
+/// need. Prices never live here: they come
 /// from the store.
 ///
 /// Every field is required, so a language can't ship with a line missing.
@@ -60,6 +61,12 @@ class PaywallCopy {
   final String keepComposing;
   final String seePremium;
 
+  /// A sideways phone's button for the rest of the buttons...
+  final String more;
+
+  /// ...and what a panel's X is called to VoiceOver and TalkBack.
+  final String close;
+
   const PaywallCopy({
     required this.locale,
     required this.features,
@@ -95,6 +102,8 @@ class PaywallCopy {
     required this.trialOverPremium,
     required this.keepComposing,
     required this.seePremium,
+    required this.more,
+    required this.close,
   });
 
   /// The pixel font has no Japanese or Korean, and mixing it in leaves huge
@@ -229,6 +238,8 @@ const _en = PaywallCopy(
       'Premium.',
   keepComposing: 'Keep composing',
   seePremium: 'See Premium',
+  more: 'More',
+  close: 'Close',
 );
 String _enIsPremium(String f) => '$f is Premium';
 String _enTrialLeft(int d) =>
@@ -320,6 +331,8 @@ const _es = PaywallCopy(
       'son parte de Premium.',
   keepComposing: 'Seguir componiendo',
   seePremium: 'Ver Premium',
+  more: 'Más',
+  close: 'Cerrar',
 );
 String _esIsPremium(String f) => '$f con Premium';
 String _esTrialLeft(int d) =>
@@ -409,6 +422,8 @@ const _pt = PaywallCopy(
       'do Premium.',
   keepComposing: 'Continuar compondo',
   seePremium: 'Ver Premium',
+  more: 'Mais',
+  close: 'Fechar',
 );
 String _ptIsPremium(String f) => '$f com o Premium';
 String _ptTrialLeft(int d) =>
@@ -501,6 +516,8 @@ const _de = PaywallCopy(
       'Premium.',
   keepComposing: 'Weiter komponieren',
   seePremium: 'Premium ansehen',
+  more: 'Mehr',
+  close: 'Schließen',
 );
 String _deIsPremium(String f) => '$f mit Premium';
 String _deTrialLeft(int d) =>
@@ -593,6 +610,8 @@ const _fr = PaywallCopy(
       'partie de Premium.',
   keepComposing: 'Continuer à composer',
   seePremium: 'Voir Premium',
+  more: 'Plus',
+  close: 'Fermer',
 );
 String _frIsPremium(String f) => '$f avec Premium';
 String _frTrialLeft(int d) =>
@@ -649,6 +668,8 @@ const _ja = PaywallCopy(
   trialOverPremium: 'その他のサウンド、動画の書き出し、MIDI、無制限の曲の保存はPremiumの機能です。',
   keepComposing: '作曲を続ける',
   seePremium: 'Premiumを見る',
+  more: 'その他',
+  close: '閉じる',
 );
 String _jaIsPremium(String f) => '$fはPremiumの機能です';
 String _jaTrialLeft(int d) => 'Premium無料期間：あと$d日';
@@ -705,6 +726,8 @@ const _ko = PaywallCopy(
   trialOverPremium: '더 많은 소리, 동영상 내보내기, MIDI, 노래 무제한 저장은 Premium 기능이에요.',
   keepComposing: '계속 작곡하기',
   seePremium: 'Premium 보기',
+  more: '더보기',
+  close: '닫기',
 );
 String _koIsPremium(String f) => '$f: Premium 기능';
 String _koTrialLeft(int d) => 'Premium 무료 $d일 남음';

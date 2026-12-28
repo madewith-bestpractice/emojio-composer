@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'categories.dart';
 import 'layout.dart';
+import 'side_panel.dart';
 import 'theme.dart';
 
 /// Tabbed emoji picker (a modal sheet). Returns the chosen emoji, or null if
@@ -17,6 +18,20 @@ Future<String?> showEmojiPicker(
   Set<String> locked = const {},
   required void Function(String emoji) onPreview,
 }) {
+  if (ComposerLayout.of(context).sideways) {
+    return showSidePanel<String>(
+      context,
+      title: 'CHOOSE YOUR STICKER',
+      color: Toy.highlight,
+      background: Toy.brand,
+      builder: (_) => _PickerBody(
+        playable: playable,
+        locked: locked,
+        onPreview: onPreview,
+        inPanel: true,
+      ),
+    );
+  }
   return showModalBottomSheet<String>(
     context: context,
     anchorPoint: foldAnchor(context),
@@ -77,8 +92,14 @@ class _PickerBody extends StatefulWidget {
   final Set<String> playable;
   final Set<String> locked;
   final void Function(String emoji) onPreview;
+
+  /// In a side panel, which has the title and its own height to fill.
+  final bool inPanel;
   const _PickerBody(
-      {required this.playable, required this.locked, required this.onPreview});
+      {required this.playable,
+      required this.locked,
+      required this.onPreview,
+      this.inPanel = false});
 
   @override
   State<_PickerBody> createState() => _PickerBodyState();
@@ -106,9 +127,57 @@ class _PickerBodyState extends State<_PickerBody>
     super.dispose();
   }
 
+  Widget _tabs({bool snug = false}) => TabBar(
+        controller: _tab,
+        isScrollable: true,
+        indicatorColor: Toy.accent,
+        tabAlignment: TabAlignment.start,
+        labelPadding: snug ? EdgeInsets.zero : null,
+        tabs: [
+          for (final c in _cats)
+            Tab(
+              child: Semantics(
+                label: c,
+                child: ExcludeSemantics(
+                    child: SizedBox(
+                        width: snug ? 46 : null,
+                        child: Text(categoryIcon(c),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 22)))),
+              ),
+            ),
+        ],
+      );
+
+  Widget _pages() => TabBarView(
+        controller: _tab,
+        children: [
+          for (final c in _cats)
+            _Grid(
+                emojis: kCategories[c]!,
+                playable: widget.playable,
+                locked: widget.locked,
+                onPreview: widget.onPreview),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
-    final cats = _cats;
+    if (widget.inPanel) {
+      return Stack(
+        children: [
+          const Positioned.fill(child: _SplashField()),
+          Column(
+            children: [
+              // Tight enough that most of the categories show at once.
+              _tabs(snug: true),
+              Expanded(child: _pages()),
+              SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ],
+          ),
+        ],
+      );
+    }
     // One shared height for every tab (so switching categories never makes the
     // sheet jump), sized to the largest set so it — and every smaller one — fits
     // without scrolling. The largest set fills it exactly; smaller ones sit a
@@ -135,39 +204,13 @@ class _PickerBodyState extends State<_PickerBody>
                 child: Text('CHOOSE YOUR STICKER',
                     textAlign: TextAlign.center, style: Toy.label(11)),
               ),
-              TabBar(
-                controller: _tab,
-                isScrollable: true,
-                indicatorColor: Toy.accent,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  for (final c in cats)
-                    Tab(
-                      child: Semantics(
-                        label: c,
-                        child: ExcludeSemantics(
-                            child: Text(categoryIcon(c),
-                                style: const TextStyle(fontSize: 22))),
-                      ),
-                    ),
-                ],
-              ),
+              _tabs(),
               // Flexible: on half of an open iPhone Duo the sheet can be
               // shorter than the grid, which then scrolls.
               Flexible(
                 child: SizedBox(
                 height: math.min(gridH, capH),
-                child: TabBarView(
-                  controller: _tab,
-                  children: [
-                    for (final c in cats)
-                      _Grid(
-                          emojis: kCategories[c]!,
-                          playable: widget.playable,
-                          locked: widget.locked,
-                          onPreview: widget.onPreview),
-                  ],
-                ),
+                child: _pages(),
               ),
               ),
               SizedBox(height: bottomInset),

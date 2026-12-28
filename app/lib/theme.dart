@@ -37,6 +37,7 @@ class ToyButton extends StatefulWidget {
   final double radius; // corner radius: 30 = pill, smaller = squircle chip
   final String? tooltip; // accessible name + long-press hint (needed for icon-only chips)
   final bool locked; // a Premium feature the user doesn't have yet: trailing 🔒
+  final Widget? content; // drawn instead of the emoji + label row, which still name it
 
   const ToyButton({
     super.key,
@@ -51,6 +52,7 @@ class ToyButton extends StatefulWidget {
     this.radius = 30,
     this.tooltip,
     this.locked = false,
+    this.content,
   });
 
   @override
@@ -89,7 +91,7 @@ class _ToyButtonState extends State<ToyButton> {
           border: Border.all(color: Toy.text, width: 3),
           boxShadow: [BoxShadow(color: Toy.text, offset: Offset(offset, offset))],
         ),
-        child: Row(
+        child: widget.content ?? Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.emoji != null) ...[

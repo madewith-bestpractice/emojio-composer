@@ -99,8 +99,9 @@ class _UnlockSheetState extends State<UnlockSheet> {
           ),
         );
 
-  /// Terms and Privacy, opened in the browser.
-  Widget _legal() => Wrap(
+  /// Terms and Privacy, opened in the browser. [snug]: smaller, for a short
+  /// window, so both show without scrolling.
+  Widget _legal({bool snug = false}) => Wrap(
     alignment: WrapAlignment.center,
     children: [
       for (final (label, url) in [
@@ -108,13 +109,18 @@ class _UnlockSheetState extends State<UnlockSheet> {
         (_copy.privacy, kPrivacyUrl),
       ])
         TextButton(
+          style: snug
+              ? TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                )
+              : null,
           onPressed: () =>
               launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
           child: Text(
             label,
             style: _copy.style(
-              const TextStyle(
-                fontSize: 12,
+              TextStyle(
+                fontSize: snug ? 8 : 12,
                 color: Colors.black54,
                 decoration: TextDecoration.underline,
               ),
@@ -154,46 +160,73 @@ class _UnlockSheetState extends State<UnlockSheet> {
 
   /// Already Premium (opened from the logo): no buy button, just thanks,
   /// Restore for a new device, and where to ask for help.
-  Widget _owned() => Container(
-    color: Toy.bg,
-    padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('🎉', style: TextStyle(fontSize: 44)),
-          const SizedBox(height: 14),
-          Text(
-            _copy.ownedTitle.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: _copy.label(13),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            PremiumFeature.offered.contains(PremiumFeature.pencil)
-                ? _copy.owned
-                : _copy.ownedNoPencil,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: Toy.text),
-          ),
-          const SizedBox(height: 18),
-          _restoreButton(),
-          ..._notes(),
-          const SizedBox(height: 14),
-          SelectableText(
-            _copy.questions,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
-          ),
-          const SizedBox(height: 18),
-          TextButton(
+  Widget _owned() => ComposerLayout.of(context).sideways
+      ? SidewaysColumns(
+          emoji: '🎉',
+          title: Text(_copy.ownedTitle.toUpperCase(), style: _copy.label(12)),
+          left: [
+            Text(
+              PremiumFeature.offered.contains(PremiumFeature.pencil)
+                  ? _copy.owned
+                  : _copy.ownedNoPencil,
+              style: const TextStyle(fontSize: 14, color: Toy.text),
+            ),
+          ],
+          right: [
+            _restoreButton(),
+            ..._notes(),
+            const SizedBox(height: 14),
+            SelectableText(
+              _copy.questions,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+          footer: TextButton(
             onPressed: widget.onClose,
             child: Text(_copy.done, style: _copy.label(9)),
           ),
-        ],
-      ),
-    ),
-  );
+        )
+      : Container(
+          color: Toy.bg,
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🎉', style: TextStyle(fontSize: 44)),
+                const SizedBox(height: 14),
+                Text(
+                  _copy.ownedTitle.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: _copy.label(13),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  PremiumFeature.offered.contains(PremiumFeature.pencil)
+                      ? _copy.owned
+                      : _copy.ownedNoPencil,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, color: Toy.text),
+                ),
+                const SizedBox(height: 18),
+                _restoreButton(),
+                ..._notes(),
+                const SizedBox(height: 14),
+                SelectableText(
+                  _copy.questions,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+                const SizedBox(height: 18),
+                TextButton(
+                  onPressed: widget.onClose,
+                  child: Text(_copy.done, style: _copy.label(9)),
+                ),
+              ],
+            ),
+          ),
+        );
 
   /// The buy button, or what stands in for it: a spinner while the product
   /// loads or the store sheet is up, and a plain message plus a retry when
@@ -269,7 +302,70 @@ class _UnlockSheetState extends State<UnlockSheet> {
     );
   }
 
+  /// The features Premium adds, a row each.
+  List<Widget> _featureRows() => [
+    for (final f in PremiumFeature.offered)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Text(f.emoji, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(_copy.title(f), style: _copy.label(9))),
+          ],
+        ),
+      ),
+  ];
+
+  /// The offer on a phone held sideways: what it adds on the left, the price
+  /// and every button on the right, so buying never needs a scroll.
+  Widget _offerSideways() {
+    final reason = widget.reason;
+    return SidewaysColumns(
+      emoji: reason?.emoji ?? '✨',
+      title: Text(
+        (reason == null
+                ? _copy.premiumTitle
+                : _copy.isPremium(_copy.title(reason)))
+            .toUpperCase(),
+        style: _copy.label(12),
+      ),
+      left: [
+        if (reason != null) ...[
+          Text(
+            _copy.blurb(reason),
+            style: const TextStyle(fontSize: 13, color: Toy.text),
+          ),
+          const SizedBox(height: 8),
+        ],
+        ..._featureRows(),
+      ],
+      right: [
+        Text(
+          _copy.oneTime,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 10, color: Colors.black54),
+        ),
+        const SizedBox(height: 12),
+        _buyArea(),
+        if (_p.awaitingApproval) _note(_copy.awaitingApproval),
+        if (!_p.paidNotUnlocked) ...[
+          const SizedBox(height: 10),
+          _restoreButton(),
+        ],
+        ..._notes(),
+        const SizedBox(height: 4),
+        _legal(snug: true),
+      ],
+      footer: TextButton(
+        onPressed: widget.onClose,
+        child: Text(_copy.notNow, style: _copy.label(9)),
+      ),
+    );
+  }
+
   Widget _offer() {
+    if (ComposerLayout.of(context).sideways) return _offerSideways();
     final reason = widget.reason;
     return Container(
       color: Toy.bg,
@@ -302,21 +398,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
               constraints: const BoxConstraints(maxWidth: 360),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final f in PremiumFeature.offered)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Text(f.emoji, style: const TextStyle(fontSize: 18)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(_copy.title(f), style: _copy.label(9)),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
+                children: _featureRows(),
               ),
             ),
             const SizedBox(height: 14),
@@ -356,12 +438,102 @@ Future<void> _showUnlockSheet(
   anchorPoint: foldAnchor(context),
   backgroundColor: Toy.bg,
   isScrollControlled: true,
+  constraints: _sidewaysWidth(context),
+  useSafeArea: ComposerLayout.of(context).sideways,
   builder: (sheetContext) => UnlockSheet(
     purchases: purchases,
     reason: reason,
     onClose: () => Navigator.of(sheetContext).pop(),
   ),
 );
+
+/// Wide enough for two columns when it opens on a phone held sideways;
+/// elsewhere null, which keeps Flutter's own width.
+BoxConstraints? _sidewaysWidth(BuildContext context) =>
+    ComposerLayout.of(context).sideways
+    ? const BoxConstraints(maxWidth: 740)
+    : null;
+
+/// A sheet on a phone held sideways: the words on the left, under a title with
+/// its emoji beside it, and what to do about them on the right. Each side
+/// scrolls on its own if it must, so neither can push the other away.
+class SidewaysColumns extends StatelessWidget {
+  final String emoji;
+  final Widget title;
+  final List<Widget> left;
+  final List<Widget> right;
+
+  /// The way out, kept in view under [right] however far that scrolls.
+  final Widget? footer;
+  const SidewaysColumns({
+    super.key,
+    required this.emoji,
+    required this.title,
+    required this.left,
+    required this.right,
+    this.footer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final end = 14 + MediaQuery.paddingOf(context).bottom;
+    return ColoredBox(
+      color: Toy.bg,
+      child: Row(
+        children: [
+          Expanded(
+            flex: 11,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(24, 18, 12, end),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(emoji, style: const TextStyle(fontSize: 30)),
+                      const SizedBox(width: 12),
+                      Expanded(child: title),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ...left,
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 10,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      18,
+                      24,
+                      footer == null ? end : 4,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: right,
+                    ),
+                  ),
+                ),
+                if (footer != null)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(12, 0, 24, end - 8),
+                    child: footer,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Opens the purchase flow and resolves once it's dismissed; true if the user
 /// now has the unlock. [reason] is the locked feature that opened it, if any.
@@ -393,6 +565,8 @@ Future<bool> presentTrialOver(BuildContext context) async =>
       anchorPoint: foldAnchor(context),
       backgroundColor: Toy.bg,
       isScrollControlled: true,
+      constraints: _sidewaysWidth(context),
+      useSafeArea: ComposerLayout.of(context).sideways,
       builder: (sheetContext) => TrialOverNote(
         onClose: () => Navigator.of(sheetContext).pop(false),
         onSeePremium: () => Navigator.of(sheetContext).pop(true),
@@ -419,9 +593,49 @@ class TrialOverNote extends StatelessWidget {
     required this.onSeePremium,
   });
 
+  Widget _sideways(PaywallCopy copy) => SidewaysColumns(
+    emoji: '🎵',
+    title: Text(copy.trialOverTitle.toUpperCase(), style: copy.label(11)),
+    left: [
+      for (final text in [
+        copy.trialOverFree,
+        copy.trialOverKept,
+        copy.trialOverPremium,
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            text,
+            style: copy.style(const TextStyle(fontSize: 13, color: Toy.text)),
+          ),
+        ),
+    ],
+    right: _buttons(copy),
+  );
+
+  List<Widget> _buttons(PaywallCopy copy) => [
+    _fit(
+      ToyButton(
+        label: copy.keepComposing,
+        color: Toy.highlight,
+        textColor: Toy.text,
+        fontSize: 10 * copy.labelScale,
+        fontFamily: copy.fontFamily,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        onPressed: onClose,
+      ),
+    ),
+    const SizedBox(height: 10),
+    TextButton(
+      onPressed: onSeePremium,
+      child: Text(copy.seePremium, style: copy.label(9)),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final copy = PaywallCopy.of(context);
+    if (ComposerLayout.of(context).sideways) return _sideways(copy);
     Widget line(String text) => Padding(
       padding: const EdgeInsets.only(top: 12),
       child: ConstrainedBox(
@@ -451,25 +665,7 @@ class TrialOverNote extends StatelessWidget {
             line(copy.trialOverKept),
             line(copy.trialOverPremium),
             const SizedBox(height: 20),
-            _fit(
-              ToyButton(
-                label: copy.keepComposing,
-                color: Toy.highlight,
-                textColor: Toy.text,
-                fontSize: 10 * copy.labelScale,
-                fontFamily: copy.fontFamily,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 13,
-                ),
-                onPressed: onClose,
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextButton(
-              onPressed: onSeePremium,
-              child: Text(copy.seePremium, style: copy.label(9)),
-            ),
+            ..._buttons(copy),
           ],
         ),
       ),
