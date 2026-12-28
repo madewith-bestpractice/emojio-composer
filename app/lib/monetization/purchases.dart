@@ -4,6 +4,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:purchases_flutter/purchases_flutter.dart';
 
+/// What the Premium sheet should tell the customer after a tap. The words, in
+/// the customer's language, are in PaywallCopy.
+enum PurchaseNote {
+  /// The store answered: this account has no earlier purchase.
+  nothingToRestore,
+
+  /// The store couldn't be reached to buy, or to restore.
+  offline,
+  restoreOffline,
+
+  /// Purchases are turned off on this device (Screen Time, Family Link).
+  notAllowed,
+
+  /// Anything else that stopped a purchase, or a restore.
+  failed,
+  restoreFailed,
+}
+
 /// Emojio's one-time "lifetime" unlock, via RevenueCat (`purchases_flutter`).
 ///
 /// RevenueCat sits on top of the same App Store / Play product — it does NOT
@@ -50,11 +68,20 @@ class PurchaseManager extends ChangeNotifier {
   /// listener once it's approved.
   bool awaitingApproval = false;
 
-  /// A neutral note for the sheet, e.g. a restore that found nothing.
-  String? notice;
+  /// The store completed the purchase but Premium didn't arrive with it. The
+  /// sheet then offers Restore in place of the buy button. Cleared when the
+  /// unlock lands, from a restore or from the customer-info listener.
+  bool paidNotUnlocked = false;
+
+  /// What the last purchase or restore came to, when there is something to say.
+  PurchaseNote? note;
+
+  /// RevenueCat has told us who this customer is, from the network or its
+  /// cache. Until then [unlocked] being false means "don't know".
+  bool customerKnown = false;
 
   Package? product; // the lifetime package from the current offering
-  String? error;
+  String? error; // the raw failure, for developers; customers see [note]
 
   String get priceLabel => product?.storeProduct.priceString ?? '';
 
@@ -66,37 +93,54 @@ class PurchaseManager extends ChangeNotifier {
   /// Re-fetches the current offering, so a transient load failure isn't
   /// permanent and the unlock sheet can offer a retry.
   Future<void> reload() async {
+    if (loading) return;
     error = null;
-    if (!available || loading) return;
+    note = null;
     loading = true;
     notifyListeners();
-    await _loadOffering();
+    // Setup itself failed at boot: try it again, or "Try Again" would do
+    // nothing until the app was relaunched.
+    if (!available && await _configure()) await _loadCustomer();
+    if (available) await _loadOffering();
     loading = false;
     notifyListeners();
   }
 
+  /// How long boot waits to hear whether Premium is owned. RevenueCat answers
+  /// from its cache at once; only a first launch has to ask the network, and
+  /// that must not hold up the splash screen.
+  static const customerWait = Duration(seconds: 2);
+
   Future<void> init() async {
-    try {
-      if (kDebugMode) await Purchases.setLogLevel(LogLevel.debug);
-      await Purchases.configure(PurchasesConfiguration(_apiKey));
-      available = true;
-      Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
-    } catch (e) {
-      error = '$e';
+    if (!await _configure()) {
       notifyListeners();
       return;
     }
-    // Separately, so a first launch with no network (no cached customer info)
-    // still tries the offering, and vice versa.
+    // A late answer still lands: _loadCustomer notifies when it arrives.
+    await _loadCustomer().timeout(customerWait, onTimeout: () {});
+    unawaited(reload());
+  }
+
+  Future<bool> _configure() async {
     try {
-      _apply(
-        await Purchases.getCustomerInfo(),
-      ); // cached → instant, offline-safe
+      if (kDebugMode) await Purchases.setLogLevel(LogLevel.debug);
+      await Purchases.configure(PurchasesConfiguration(_apiKey));
+      Purchases.addCustomerInfoUpdateListener(_onCustomerInfo);
+      return available = true;
     } catch (e) {
       error = '$e';
+      return false;
     }
-    await _loadOffering();
-    notifyListeners();
+  }
+
+  /// Not an [error] when it fails: nobody asked for anything yet, and the
+  /// paywall would say a purchase "didn't go through".
+  Future<void> _loadCustomer() async {
+    try {
+      _onCustomerInfo(await Purchases.getCustomerInfo());
+    } catch (e) {
+      debugPrint('customer info unavailable: $e');
+    }
   }
 
   Future<void> _loadOffering() async {
@@ -127,28 +171,35 @@ class PurchaseManager extends ChangeNotifier {
   }
 
   void _apply(CustomerInfo info) {
+    customerKnown = true;
     unlocked = info.entitlements.active.containsKey(entitlementId);
-    if (unlocked) awaitingApproval = false;
+    if (unlocked) {
+      awaitingApproval = false;
+      paidNotUnlocked = false;
+    }
   }
 
-  /// Buy the lifetime unlock. Silently ignores user cancellation; surfaces real
-  /// failures in [error].
+  /// Buy the lifetime unlock. Silently ignores user cancellation; says what
+  /// went wrong otherwise in [note], or [paidNotUnlocked] when the store took
+  /// the payment and Premium still isn't on.
   Future<void> buy() async {
     final p = product;
     if (p == null) {
       error = 'Product unavailable';
+      note = PurchaseNote.failed;
       notifyListeners();
       return;
     }
     error = null;
-    notice = null;
+    note = null;
     purchasePending = true;
     notifyListeners();
     try {
       final result = await Purchases.purchase(PurchaseParams.package(p));
       _apply(result.customerInfo);
+      paidNotUnlocked = !unlocked;
     } on PlatformException catch (e) {
-      switch (PurchasesErrorHelper.getErrorCode(e)) {
+      switch (_codeOf(e)) {
         case PurchasesErrorCode.purchaseCancelledError:
           break; // the user backed out: not an error
         case PurchasesErrorCode.paymentPendingError:
@@ -156,33 +207,56 @@ class PurchaseManager extends ChangeNotifier {
         case PurchasesErrorCode.productAlreadyPurchasedError:
           // Owned on this store account already: restore says so for real.
           await restore();
-        default:
+          if (note == PurchaseNote.nothingToRestore) paidNotUnlocked = true;
+        case final code:
           error = e.message ?? '$e';
+          note = _isOffline(code)
+              ? PurchaseNote.offline
+              : code == PurchasesErrorCode.purchaseNotAllowedError
+              ? PurchaseNote.notAllowed
+              : PurchaseNote.failed;
       }
     } catch (e) {
       error = '$e';
+      note = PurchaseNote.failed;
     } finally {
       purchasePending = false;
       notifyListeners();
     }
   }
 
+  /// RevenueCat's code for [e]. Its own helper throws on a code that isn't a
+  /// number, which would leave a failure unexplained.
+  static PurchasesErrorCode _codeOf(PlatformException e) =>
+      num.tryParse(e.code) == null
+      ? PurchasesErrorCode.unknownError
+      : PurchasesErrorHelper.getErrorCode(e);
+
+  static bool _isOffline(PurchasesErrorCode code) =>
+      code == PurchasesErrorCode.networkError ||
+      code == PurchasesErrorCode.offlineConnectionError ||
+      code == PurchasesErrorCode.productRequestTimeout;
+
   /// Replays past purchases so the entitlement survives reinstall / new device.
-  /// Tells the user when the store account has nothing to restore, so the
-  /// button never looks dead.
+  /// Always leaves a [note] when Premium didn't come back, so the button never
+  /// looks dead.
   Future<void> restore() async {
     if (restoring) return;
     error = null;
-    notice = null;
+    note = null;
     restoring = true;
     notifyListeners();
     try {
       _apply(await Purchases.restorePurchases());
-      if (!unlocked) {
-        notice = 'No earlier purchase was found for this store account.';
-      }
+      if (!unlocked) note = PurchaseNote.nothingToRestore;
+    } on PlatformException catch (e) {
+      error = e.message ?? '$e';
+      note = _isOffline(_codeOf(e))
+          ? PurchaseNote.restoreOffline
+          : PurchaseNote.restoreFailed;
     } catch (e) {
       error = '$e';
+      note = PurchaseNote.restoreFailed;
     } finally {
       restoring = false;
       notifyListeners();

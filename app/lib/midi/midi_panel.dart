@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_midi_command/flutter_midi_command.dart';
+import '../layout.dart';
 import '../theme.dart';
 import 'midi_manager.dart';
 
@@ -9,7 +10,8 @@ import 'midi_manager.dart';
 class MidiPanel extends StatelessWidget {
   final MidiManager midi;
   final List<String> palette; // current top-row voices, for slot-learn
-  const MidiPanel({super.key, required this.midi, required this.palette});
+  final bool titled; // false in a side panel, whose title band says it already
+  const MidiPanel({super.key, required this.midi, required this.palette, this.titled = true});
 
   static String _typeLabel(MidiDeviceType t) => switch (t) {
         MidiDeviceType.serial => 'USB',
@@ -26,7 +28,7 @@ class MidiPanel extends StatelessWidget {
       builder: (context, _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
+          if (titled) Container(
             width: double.infinity,
             color: Toy.header,
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -352,6 +354,16 @@ class MidiPanel extends StatelessWidget {
   }
 }
 
+/// [child] centred in a tap target at least 44 each way on a phone held
+/// sideways; left as it is everywhere else.
+Widget _roomyTarget(BuildContext context, Widget child) =>
+    !ComposerLayout.of(context).sideways
+        ? child
+        : ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          );
+
 class _MiniBtn extends StatelessWidget {
   final String label;
   final String? emoji;
@@ -360,8 +372,9 @@ class _MiniBtn extends StatelessWidget {
   const _MiniBtn({required this.label, this.emoji, this.color = Toy.accent, required this.onTap});
   @override
   Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: _roomyTarget(context, Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: color,
@@ -373,7 +386,7 @@ class _MiniBtn extends StatelessWidget {
             if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 12)), const SizedBox(width: 5)],
             Text(label.toUpperCase(), style: Toy.label(7, Colors.white)),
           ]),
-        ),
+        )),
       );
 }
 
@@ -384,8 +397,9 @@ class _Chip extends StatelessWidget {
   const _Chip({required this.label, required this.on, required this.onTap});
   @override
   Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: _roomyTarget(context, Container(
           margin: const EdgeInsets.only(right: 6),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
@@ -394,7 +408,7 @@ class _Chip extends StatelessWidget {
             border: Border.all(color: on ? Toy.text : const Color(0xFFCFD8DC), width: 2),
           ),
           child: Text(label, style: Toy.label(7, Toy.text)),
-        ),
+        )),
       );
 }
 

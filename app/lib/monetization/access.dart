@@ -1,22 +1,26 @@
+import 'package:flutter/foundation.dart';
+
 import '../categories.dart';
 
 /// What Premium (the lifetime unlock, or the first-days reverse trial) adds on
 /// top of the free app. Each value also names the paywall's headline, so the
-/// sheet can say *why* it opened.
+/// sheet can say *why* it opened; the words are in PaywallCopy.
 enum PremiumFeature {
-  voices('🎨', 'Every sound', 'Unlock all the sticker sounds — vehicles, '
-      'characters, food, sports, nature and more.'),
-  videoExport('🎬', 'Video export', 'Turn a song into a video to share.'),
-  midi('🎹', 'MIDI keyboards', 'Play and record with a MIDI keyboard or '
-      'controller.'),
-  pencil('✏️', 'Apple Pencil pressure', 'Press harder for louder notes.'),
-  unlimitedSongs('💾', 'Unlimited songs',
-      'Save as many songs as you like (free keeps ${Access.freeSongLimit}).');
+  voices('🎨'),
+  videoExport('🎬'),
+  midi('🎹'),
+  pencil('✏️'),
+  unlimitedSongs('💾');
 
   final String emoji;
-  final String title;
-  final String blurb;
-  const PremiumFeature(this.emoji, this.title, this.blurb);
+  const PremiumFeature(this.emoji);
+
+  /// What the paywall may list on this platform. Android has no Apple Pencil,
+  /// so it isn't sold there.
+  static List<PremiumFeature> get offered => [
+    for (final f in values)
+      if (f != pencil || defaultTargetPlatform != TargetPlatform.android) f,
+  ];
 }
 
 /// The single answer to "may the user do this?". Everything gated in the app
@@ -53,10 +57,13 @@ class Access {
   bool canUseVoice(String emoji) => premium || freeVoices.contains(emoji);
 
   /// Whether one more song may be saved, given how many are saved already.
-  bool canSaveAnother(int savedCount) =>
-      premium || savedCount < freeSongLimit;
+  bool canSaveAnother(int savedCount) => premium || savedCount < freeSongLimit;
 
   /// The emoji in [emojis] that are locked, for the picker's 🔒 badges.
-  Set<String> lockedAmong(Iterable<String> emojis) =>
-      premium ? const {} : {for (final e in emojis) if (!canUseVoice(e)) e};
+  Set<String> lockedAmong(Iterable<String> emojis) => premium
+      ? const {}
+      : {
+          for (final e in emojis)
+            if (!canUseVoice(e)) e,
+        };
 }

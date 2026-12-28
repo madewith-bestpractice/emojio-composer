@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 const _name = String.fromEnvironment('MIDI_TEST_DEVICE', defaultValue: 'Emojio Test Source');
-// 'in' = a source only (inputs, no outputs); 'both' = a source plus a destination of the same name.
+// 'in' = a source only; 'both' = a source plus a destination of the same name. Ports are named from
+// the device's side since flutter_midi_command 1.4.0: a source is an output port.
 const _shape = String.fromEnvironment('MIDI_TEST_SHAPE', defaultValue: 'in');
 
 void main() {
@@ -32,8 +33,8 @@ void main() {
       if (device == null) await Future<void>.delayed(const Duration(milliseconds: 200));
     }
     expect(device, isNotNull, reason: 'the device "$_name" should be listed; got ${midi.devices.map((d) => d.name)}');
-    expect(device!.inputPorts, isNotEmpty);
-    expect(device.outputPorts.isEmpty, _shape == 'in');
+    expect(device!.outputPorts, isNotEmpty);
+    expect(device.inputPorts.isEmpty, _shape == 'in');
 
     await midi.connect(device);
     expect(midi.isConnected(device), isTrue, reason: midi.status);

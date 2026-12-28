@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:emojio/monetization/purchases.dart';
 
 /// What the next buy() does, standing in for the store's answer.
-enum BuyOutcome { success, cancel, pending, fail, hang }
+enum BuyOutcome { success, cancel, pending, fail, paidNotUnlocked, hang }
 
 /// A [PurchaseManager] that never touches RevenueCat: tests set what the store
 /// "has" and how it answers, then drive the paywall like a user would.
@@ -23,6 +23,7 @@ class FakePurchaseManager extends PurchaseManager {
   BuyOutcome buyOutcome;
   bool ownedOnStore;
   bool reloadMakesSellable;
+  PurchaseNote? restoreFails;
   int buys = 0, restores = 0, reloads = 0;
   Completer<void>? hang;
 
@@ -43,6 +44,7 @@ class FakePurchaseManager extends PurchaseManager {
   Future<void> buy() async {
     buys++;
     error = null;
+    note = null;
     purchasePending = true;
     notifyListeners();
     switch (buyOutcome) {
@@ -54,6 +56,9 @@ class FakePurchaseManager extends PurchaseManager {
         awaitingApproval = true;
       case BuyOutcome.fail:
         error = 'store said no';
+        note = PurchaseNote.failed;
+      case BuyOutcome.paidNotUnlocked:
+        paidNotUnlocked = true;
       case BuyOutcome.hang:
         hang = Completer<void>();
         await hang!.future;
@@ -65,10 +70,13 @@ class FakePurchaseManager extends PurchaseManager {
   @override
   Future<void> restore() async {
     restores++;
-    notice = null;
+    note = restoreFails;
+    if (note != null) return notifyListeners();
     unlocked = ownedOnStore;
     if (!unlocked) {
-      notice = 'No earlier purchase was found for this store account.';
+      note = PurchaseNote.nothingToRestore;
+    } else {
+      paidNotUnlocked = false;
     }
     notifyListeners();
   }
@@ -77,6 +85,7 @@ class FakePurchaseManager extends PurchaseManager {
   void grant() {
     unlocked = true;
     awaitingApproval = false;
+    paidNotUnlocked = false;
     notifyListeners();
   }
 }

@@ -15,7 +15,15 @@ class TempoSheet extends StatelessWidget {
   final double bpm;
   final ValueChanged<double> onChanged;
 
-  const TempoSheet({super.key, required this.bpm, required this.onChanged});
+  /// False in a side panel, whose title band says it already.
+  final bool titled;
+
+  const TempoSheet({
+    super.key,
+    required this.bpm,
+    required this.onChanged,
+    this.titled = true,
+  });
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -23,7 +31,7 @@ class TempoSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('TEMPO', style: Toy.label(11)),
+            if (titled) Text('TEMPO', style: Toy.label(11)),
             const SizedBox(height: 10),
             // The slider carries the accessible value, so this is decoration.
             ExcludeSemantics(

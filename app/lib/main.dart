@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:app_links/app_links.dart';
 import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -22,14 +23,17 @@ import 'midi/midi_manager.dart';
 import 'midi/midi_panel.dart';
 import 'monetization/access.dart';
 import 'monetization/paywall.dart';
+import 'monetization/paywall_copy.dart';
 import 'monetization/purchases.dart';
 import 'monetization/trial.dart';
 import 'picker.dart';
 import 'review_prompt.dart';
+import 'side_panel.dart';
 import 'song.dart';
 import 'song_library.dart';
 import 'splash.dart';
 import 'staff_painter.dart';
+import 'step_clock.dart';
 import 'store_demo.dart';
 import 'tempo_sheet.dart';
 import 'theme.dart';
@@ -37,9 +41,9 @@ import 'voice_engine.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // A phone stands upright: on its side there's too little height left for 15
-  // staff rows under the header and palette. A roomier window composes in
-  // landscape (iPad, the Mac and an iPhone Duo's inner display ignore this).
+  // A phone turns freely, but never upside down. A closed iPhone Duo stands
+  // upright, and a roomier window composes in landscape (iPad, the Mac and an
+  // iPhone Duo's inner display ignore this).
   // Asked once here so launch doesn't rotate, then again by OrientationPolicy
   // whenever the window changes, e.g. as a Duo folds onto its outer display.
   final view = ui.PlatformDispatcher.instance.implicitView;
@@ -108,7 +112,7 @@ class HarnessPage extends StatefulWidget {
 }
 
 class _HarnessPageState extends State<HarnessPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final _engine = widget.services.engine ?? VoiceEngine();
   late final _library = widget.services.library ?? SongLibrary();
   late final _trial = widget.services.trial ?? TrialManager();
@@ -129,6 +133,15 @@ class _HarnessPageState extends State<HarnessPage>
   // Palette-strip horizontal scroll. Drives a soft shadow under the pinned
   // active swatch once the set has been swiped.
   final ScrollController _paletteScroll = ScrollController();
+  // The phone staff, kept through a turn: its scroll, and a note in hand.
+  final GlobalKey _phoneStaffKey = GlobalKey();
+  double? _staffStepX; // the phone staff's column width at the last layout
+  // Sideways: the More panel, the stickers' keys (so a chosen one can be
+  // scrolled into view) and where the pitch choices point.
+  bool _moreOpen = false;
+  final List<GlobalKey> _stickerKeys = [];
+  final LayerLink _pitchLink = LayerLink();
+  String? _shownSticker;
   static const int _exportLoops = 4;
   // Header button size tiers: medium labelled pills vs small icon-only chips.
   final _rng = math.Random();
@@ -172,7 +185,7 @@ class _HarnessPageState extends State<HarnessPage>
         !_midi.externalSync &&
         ReviewPrompt.playedThrough(
           noteCount: _notes.length,
-          stepsPlayed: _globalStep,
+          stepsPlayed: _transport.stepsPlayed,
           stepsPerLoop: kCols,
         );
     _togglePlay();
@@ -195,8 +208,7 @@ class _HarnessPageState extends State<HarnessPage>
   bool _playing = false;
   int _currentStep = -1;
   double _playheadFrac = 0;
-  int _globalStep = 0; // ever-increasing step counter while playing
-  int _playStartMs = 0; // stopwatch ms when play began
+  late final _transport = StepClock(cols: kCols, bpm: _bpm, swing: _swing);
   (int, int)? _lastPainted;
   double _lastPressure =
       1.0; // latest Apple Pencil pressure (1.0 for finger/mouse)
@@ -214,6 +226,7 @@ class _HarnessPageState extends State<HarnessPage>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_onTick);
     _sw.start();
     // MIDI clock master; null if the Mach host clock can't be resolved (non-Apple
@@ -227,6 +240,13 @@ class _HarnessPageState extends State<HarnessPage>
       debugPrint('clock-out unavailable: $e');
     }
     _boot();
+  }
+
+  /// Leaving the app on a phone or tablet stops the song: no frames come while
+  /// it's away, so it couldn't keep playing anyway.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && _playing) _stopTransport();
   }
 
   Future<void> _boot() async {
@@ -249,15 +269,7 @@ class _HarnessPageState extends State<HarnessPage>
       } catch (e) {
         debugPrint('audio session config failed: $e');
       }
-      // Keychain reads can fail (-34018 when entitlements are missing). Let it:
-      // an unwritable trial start leaves the reverse trial reading as active,
-      // so the session runs as Premium. Letting it throw here would abort the
-      // rest of boot and strand the user on the error screen.
-      try {
-        await _trial.ensureStarted();
-      } catch (e) {
-        debugPrint('trial storage unavailable: $e');
-      }
+      await _trial.ensureStarted(); // never throws
       _purchases.addListener(_onMonetizationChange);
       await _purchases.init();
       // MIDI is Premium: without it, incoming events are ignored.
@@ -280,7 +292,7 @@ class _HarnessPageState extends State<HarnessPage>
         if (_midiOn) _extStart();
       };
       _midi.onContinue = () {
-        if (_midiOn && _midi.externalSync) _playing = true;
+        if (_midiOn && _midi.externalSync) setState(() => _playing = true);
       };
       _midi.onStop = () {
         if (_midiOn) _extStop();
@@ -307,13 +319,33 @@ class _HarnessPageState extends State<HarnessPage>
       _ticker.start();
       final song = widget.services.song;
       if (song != null) _loadShared(song);
-      await _initDeepLinks();
+      _initDeepLinks();
       await loadStoreDemo();
       final demo = storeDemo;
-      if (demo != null) await _runStoreDemo(demo);
+      if (demo != null) {
+        await _runStoreDemo(demo);
+      } else {
+        await _explainTrialEnd();
+      }
     } catch (e, st) {
       debugPrint('boot failed: $e\n$st');
       setState(() => _bootError = '$e');
+    }
+  }
+
+  /// Says once, on the first launch after the trial, what changed and what
+  /// stays free. Waits for a launch where the store has said Premium isn't
+  /// owned, so a buyer is never told their days are over.
+  Future<void> _explainTrialEnd() async {
+    if (_purchases.unlocked) {
+      await _trial.settleEndNote();
+    } else if (_trial.active) {
+      await _trial.oweEndNote();
+    } else if (_purchases.customerKnown &&
+        await _trial.endNoteDue() &&
+        await _trial.settleEndNote() &&
+        mounted) {
+      if (await presentTrialOver(context) && mounted) _openPaywall();
     }
   }
 
@@ -337,7 +369,7 @@ class _HarnessPageState extends State<HarnessPage>
       _playing && _midiOn && _midi.sendClock && !_midi.externalSync;
 
   // Start/stop the clock master to match the transport + settings. Anchored at
-  // the same play-press instant as _playStartMs, so the app's audio and the
+  // the same play-press instant as _transport, so the app's audio and the
   // emitted 24-PPQN clock share a downbeat (same host clock, same rate).
   void _syncClockOut() {
     final co = _clockOut;
@@ -350,26 +382,19 @@ class _HarnessPageState extends State<HarnessPage>
   }
 
   // ---- transport ----
-  // Swung onset (ms from play start) of global step k: offbeats pushed later.
-  double _onsetMs(int k, double stepMs) =>
-      (k + (k.isOdd ? _swing : 0.0)) * stepMs;
-
   void _onTick(Duration _) {
     // Internal clock. When synced to external MIDI clock, the clock handlers
     // drive the step instead (see _extClockStep).
     if (_playing && !_midi.externalSync) {
-      final stepMs = 60000 / _bpm / 4;
-      final elapsed = _nowMs - _playStartMs;
-      // Fire every step whose (swung) onset has passed — catch-up so a laggy
-      // frame never drops notes, and swing is honored.
-      while (_onsetMs(_globalStep, stepMs) <= elapsed) {
-        _currentStep = _globalStep % kCols;
-        _playStep(_currentStep);
-        _globalStep++;
+      final now = _nowMs;
+      // Every step whose (swung) onset has passed, so a laggy frame never drops
+      // notes.
+      for (final step in _transport.takeDue(now)) {
+        _currentStep = step;
+        _playStep(step);
       }
       // Smooth straight sweep for the playhead (swing is an audio-timing detail).
-      final barMs = kCols * stepMs;
-      _playheadFrac = (elapsed % barMs) / barMs;
+      _playheadFrac = _transport.playhead(now);
     }
     // Repaint ONLY the staff, and only while something is animating — no
     // whole-page rebuild per frame, and fully idle (0 render CPU) when static.
@@ -419,6 +444,7 @@ class _HarnessPageState extends State<HarnessPage>
       final idx = _notes.indexWhere(
         (n) => n.gridX == _currentStep && n.gridY == gy,
       );
+      _snapshotForUndo();
       setState(() {
         if (idx >= 0) {
           _notes[idx]
@@ -467,7 +493,9 @@ class _HarnessPageState extends State<HarnessPage>
     if (i >= 0 && i < _palette.length) _select(_palette[i]);
   }
 
-  // ---- external MIDI-clock transport (fields mutate; the ticker repaints) ----
+  // ---- external MIDI-clock transport ----
+  // Steps only mutate fields (the ticker repaints the staff); start and stop
+  // rebuild the page, so the Play button and playhead follow the other device.
   void _extClockStep() {
     if (!_midi.externalSync || !_playing) return;
     if (++_extClock >= 6) {
@@ -481,17 +509,21 @@ class _HarnessPageState extends State<HarnessPage>
 
   void _extStart() {
     if (!_midi.externalSync) return;
-    _playing = true;
-    _extClock = 0;
-    _currentStep = 0;
-    _playheadFrac = 0;
+    setState(() {
+      _playing = true;
+      _extClock = 0;
+      _currentStep = 0;
+      _playheadFrac = 0;
+    });
     _playStep(0);
   }
 
   void _extStop() {
     if (!_midi.externalSync) return;
-    _playing = false;
-    _currentStep = -1;
+    setState(() {
+      _playing = false;
+      _currentStep = -1;
+    });
   }
 
   void _extSongPos(int beats) {
@@ -562,6 +594,15 @@ class _HarnessPageState extends State<HarnessPage>
 
   Future<void> _openMidi() async {
     if (!await _requirePremium(PremiumFeature.midi) || !mounted) return;
+    if (ComposerLayout.of(context).sideways) {
+      await showSidePanel<void>(
+        context,
+        title: '🎹 MIDI',
+        builder: (_) =>
+            MidiPanel(midi: _midi, palette: _palette, titled: false),
+      );
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       anchorPoint: foldAnchor(context),
@@ -581,6 +622,22 @@ class _HarnessPageState extends State<HarnessPage>
   // ---- export ----
   Future<void> _openExport() async {
     if (_playing) _togglePlay();
+    if (ComposerLayout.of(context).sideways) {
+      await showSidePanel<void>(
+        context,
+        title: 'EXPORT',
+        color: Toy.purple,
+        titleColor: Colors.white,
+        background: Toy.bg,
+        builder: (ctx) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: _exportBody(ctx, titled: false),
+          ),
+        ),
+      );
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       anchorPoint: foldAnchor(context),
@@ -590,52 +647,56 @@ class _HarnessPageState extends State<HarnessPage>
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('EXPORT', style: Toy.label(11)),
-            const SizedBox(height: 6),
-            Text(
-              '~$_exportLoops loops of your song',
-              style: const TextStyle(fontSize: 11, color: Colors.black54),
-            ),
-            const SizedBox(height: 18),
-            ToyButton(
-              label: 'Audio (WAV)',
-              emoji: '🎵',
-              color: Toy.green,
-              fontSize: 11,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              onPressed: () {
-                Navigator.pop(ctx);
-                _exportAudio();
-              },
-            ),
-            const SizedBox(height: 12),
-            ToyButton(
-              label: 'Video (MP4)',
-              emoji: '🎬',
-              color: Toy.accent,
-              fontSize: 11,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              locked: !_access.allows(PremiumFeature.videoExport),
-              onPressed: () async {
-                Navigator.pop(ctx);
-                if (await _requirePremium(PremiumFeature.videoExport)) {
-                  _exportVideo();
-                }
-              },
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Video shows the staff on brand yellow — no app chrome.',
-              style: TextStyle(fontSize: 10, color: Colors.black45),
-            ),
-          ],
-        ),
+        child: SingleChildScrollView(child: _exportBody(ctx)),
       ),
     );
   }
+
+  Widget _exportBody(BuildContext ctx, {bool titled = true}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (titled) ...[
+        Text('EXPORT', style: Toy.label(11)),
+        const SizedBox(height: 6),
+      ],
+      Text(
+        '~$_exportLoops loops of your song',
+        style: const TextStyle(fontSize: 11, color: Colors.black54),
+      ),
+      const SizedBox(height: 18),
+      ToyButton(
+        label: 'Audio (WAV)',
+        emoji: '🎵',
+        color: Toy.green,
+        fontSize: 11,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        onPressed: () {
+          Navigator.pop(ctx);
+          _exportAudio();
+        },
+      ),
+      const SizedBox(height: 12),
+      ToyButton(
+        label: 'Video (MP4)',
+        emoji: '🎬',
+        color: Toy.accent,
+        fontSize: 11,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        locked: !_access.allows(PremiumFeature.videoExport),
+        onPressed: () async {
+          Navigator.pop(ctx);
+          if (await _requirePremium(PremiumFeature.videoExport)) {
+            _exportVideo();
+          }
+        },
+      ),
+      const SizedBox(height: 10),
+      const Text(
+        'Video shows just your song, without the buttons.',
+        style: TextStyle(fontSize: 10, color: Colors.black45),
+      ),
+    ],
+  );
 
   String _exportName() {
     final base = _currentName == 'Untitled' ? 'emojio-song' : _currentName;
@@ -669,23 +730,34 @@ class _HarnessPageState extends State<HarnessPage>
     if (mounted) Navigator.of(context, rootNavigator: true).pop();
   }
 
-  void _snack(String m) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-    }
+  void _snack(String m, {Duration duration = const Duration(seconds: 4)}) {
+    if (!mounted) return;
+    // On a phone's side a full-width bar would cover the lowest rows and the
+    // add button; a short one floats over the music.
+    final sideways = ComposerLayout.of(context).sideways;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(m),
+        duration: duration,
+        behavior: sideways ? SnackBarBehavior.floating : null,
+        width: sideways ? 380 : null,
+      ),
+    );
   }
 
-  Future<void> _shareFile(String path, String mime) async {
+  /// Opens the share sheet; false if the user closed it without sharing.
+  Future<bool> _shareFile(String path, String mime) async {
     final box = _exportKey.currentContext?.findRenderObject() as RenderBox?;
     final origin = box != null
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
-    await SharePlus.instance.share(
+    final result = await SharePlus.instance.share(
       ShareParams(
         files: [XFile(path, mimeType: mime)],
         sharePositionOrigin: origin,
       ),
     );
+    return result.status != ShareResultStatus.dismissed;
   }
 
   // Render ~[_exportLoops] loops of the song to a shareable WAV in a temp file.
@@ -712,8 +784,7 @@ class _HarnessPageState extends State<HarnessPage>
     try {
       final file = await _renderWav();
       _dismissProgress();
-      await _shareFile(file.path, 'audio/wav');
-      _noteSuccess();
+      if (await _shareFile(file.path, 'audio/wav')) _noteSuccess();
     } catch (e, st) {
       debugPrint('audio export failed: $e\n$st');
       _dismissProgress();
@@ -753,14 +824,14 @@ class _HarnessPageState extends State<HarnessPage>
       final origin = box != null
           ? box.localToGlobal(Offset.zero) & box.size
           : null;
-      await SharePlus.instance.share(
+      final result = await SharePlus.instance.share(
         ShareParams(
           text: '🎵 Check out my Emojio song!\n$url',
           files: [XFile(file.path, mimeType: 'audio/wav')],
           sharePositionOrigin: origin,
         ),
       );
-      _noteSuccess();
+      if (result.status != ShareResultStatus.dismissed) _noteSuccess();
     } catch (e, st) {
       debugPrint('share failed: $e\n$st');
       _dismissProgress();
@@ -851,8 +922,7 @@ class _HarnessPageState extends State<HarnessPage>
       }
       await FlutterQuickVideoEncoder.finish();
       _dismissProgress();
-      await _shareFile(path, 'video/mp4');
-      _noteSuccess();
+      if (await _shareFile(path, 'video/mp4')) _noteSuccess();
     } catch (e, st) {
       debugPrint('video export failed: $e\n$st');
       _dismissProgress();
@@ -894,8 +964,7 @@ class _HarnessPageState extends State<HarnessPage>
       _playing = !_playing;
       _currentStep = -1;
       if (_playing) {
-        _globalStep = 0;
-        _playStartMs = _nowMs;
+        _transport.start(_nowMs);
       }
     });
     _syncClockOut();
@@ -940,6 +1009,7 @@ class _HarnessPageState extends State<HarnessPage>
       setState(() => _notes.removeAt(idx));
       return;
     }
+    _snapshotForUndo();
     setState(() {
       n
         ..pitchOffset = _selectedPitchOffset
@@ -996,7 +1066,8 @@ class _HarnessPageState extends State<HarnessPage>
           ),
       ],
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
+    if (picked != n.pitchOffset) _snapshotForUndo();
     setState(() {
       n
         ..pitchOffset = picked
@@ -1013,14 +1084,24 @@ class _HarnessPageState extends State<HarnessPage>
 
   // ---- drag a placed note to a new cell (long-press to grab) ----
   Note? _dragNote;
+  // Whether this drag or paint run has saved an undo step yet. Saved at the
+  // first change, so a gesture that changes nothing leaves nothing to undo.
+  bool _gestureSaved = false;
+
+  void _saveGestureOnce() {
+    if (_gestureSaved) return;
+    _gestureSaved = true;
+    _snapshotForUndo();
+  }
 
   void _grabAt(Offset p, Size size, {StaffSpec spec = const StaffSpec()}) {
+    _dragNote = null; // a hold cut short left nothing in hand
     final hit = spec.metrics(size, kCols, _rows).hitTest(p);
     if (hit == null) return;
     final (gx, gy) = hit;
     final idx = _notes.indexWhere((n) => n.gridX == gx && n.gridY == gy);
     if (idx < 0) return; // long-pressed empty space — nothing to grab
-    _snapshotForUndo();
+    _gestureSaved = false;
     HapticFeedback.mediumImpact(); // "picked up"
     setState(() => _dragNote = _notes[idx]);
   }
@@ -1036,6 +1117,7 @@ class _HarnessPageState extends State<HarnessPage>
     if (_notes.any((o) => !identical(o, n) && o.gridX == gx && o.gridY == gy)) {
       return;
     }
+    _saveGestureOnce();
     setState(() {
       n
         ..gridX = gx
@@ -1055,6 +1137,7 @@ class _HarnessPageState extends State<HarnessPage>
     _lastPainted = hit;
     final (gx, gy) = hit;
     if (_notes.any((n) => n.gridX == gx && n.gridY == gy)) return;
+    _saveGestureOnce();
     setState(() => _addNote(gx, gy));
   }
 
@@ -1218,6 +1301,11 @@ class _HarnessPageState extends State<HarnessPage>
   }
 
   Future<void> _saveFlow() async {
+    // An empty song isn't worth one of the free saves.
+    if (_notes.isEmpty) {
+      _snack('Add some notes first!');
+      return;
+    }
     // Stop the transport first (like Library/Export/MIDI do) so the naming
     // dialog + keyboard don't compete with live playback for the CPU — that
     // contention was starving the audio thread (crackle/drop-outs).
@@ -1253,16 +1341,19 @@ class _HarnessPageState extends State<HarnessPage>
       palette: _palette,
       selectedEmoji: _selected,
     )..notes = notes;
-    _currentId = s.id;
-    await _library.save(s);
+    try {
+      await _library.save(s);
+    } catch (e) {
+      debugPrint('save failed: $e');
+      _snack("That song didn't save. Is your device out of space?");
+      return;
+    }
     if (!mounted) return;
-    setState(() => _currentName = name);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Saved "$name"'),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    setState(() {
+      _currentId = s.id;
+      _currentName = name;
+    });
+    _snack('Saved "$name"', duration: const Duration(seconds: 1));
     _noteSuccess();
   }
 
@@ -1275,9 +1366,10 @@ class _HarnessPageState extends State<HarnessPage>
   );
 
   void _loadSong(Song s) => setState(() {
+    if (_notes.isNotEmpty) _snapshotForUndo(); // an unsaved song isn't lost
     _currentId = s.id;
     _currentName = s.name;
-    _bpm = s.bpm.clamp(60, 180);
+    _applyBpm(s.bpm.clamp(60, 180));
     if (s.palette.isNotEmpty) _palette = s.palette;
     _selected =
         s.selectedEmoji ?? (_palette.isNotEmpty ? _palette.first : _selected);
@@ -1310,10 +1402,10 @@ class _HarnessPageState extends State<HarnessPage>
   // ---- deep links ----
   // A shared link (universal link, or one pasted/opened) that carries a song in
   // its `#s=` payload opens it here — on cold start and while already running.
-  Future<void> _initDeepLinks() async {
+  // The stream replays the link that launched the app, so that's all it takes;
+  // asking for the initial link as well loaded it twice.
+  void _initDeepLinks() {
     try {
-      final initial = await _appLinks.getInitialLink();
-      if (initial != null) _handleIncomingLink(initial);
       _linkSub = _appLinks.uriLinkStream.listen(_handleIncomingLink);
     } catch (e) {
       debugPrint('deep link init failed: $e');
@@ -1323,8 +1415,13 @@ class _HarnessPageState extends State<HarnessPage>
   void _handleIncomingLink(Uri uri) {
     final shared = sharedSongFromUri(uri);
     if (shared == null || !mounted) return;
+    final replaced = _notes.isNotEmpty;
     _loadShared(shared);
-    _snack('Loaded shared song!');
+    _snack(
+      replaced
+          ? 'Loaded shared song! Tap Undo to get your notes back.'
+          : 'Loaded shared song!',
+    );
   }
 
   /// Debug builds only: sets up one store screenshot (see store_demo.dart).
@@ -1364,9 +1461,10 @@ class _HarnessPageState extends State<HarnessPage>
   // Like _loadSong but for an incoming link: no id/name, so it behaves as a
   // fresh unsaved song the recipient can tweak and Save under their own name.
   void _loadShared(SharedSong s) => setState(() {
+    if (_notes.isNotEmpty) _snapshotForUndo(); // an unsaved song isn't lost
     _currentId = null;
     _currentName = 'Untitled';
-    _bpm = s.bpm.clamp(60, 180);
+    _applyBpm(s.bpm.clamp(60, 180));
     if (s.palette.isNotEmpty) _palette = List.of(s.palette);
     if (_palette.isNotEmpty) _selected = _palette.first;
     _notes
@@ -1397,6 +1495,25 @@ class _HarnessPageState extends State<HarnessPage>
 
   Future<void> _openLibrary() async {
     if (_playing) _togglePlay();
+    Widget sheet() => _LibrarySheet(
+      library: _library,
+      rows: _rows,
+      currentId: _currentId,
+      onLoad: (s) {
+        _loadSong(s);
+        Navigator.pop(context);
+      },
+    );
+    if (ComposerLayout.of(context).sideways) {
+      await showSidePanel<void>(
+        context,
+        title: 'SONGS',
+        color: Toy.purple,
+        titleColor: Colors.white,
+        builder: (_) => sheet(),
+      );
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       anchorPoint: foldAnchor(context),
@@ -1404,20 +1521,13 @@ class _HarnessPageState extends State<HarnessPage>
       // open iPhone Duo would show barely two songs.
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _LibrarySheet(
-        library: _library,
-        rows: _rows,
-        currentId: _currentId,
-        onLoad: (s) {
-          _loadSong(s);
-          Navigator.pop(context);
-        },
-      ),
+      builder: (_) => sheet(),
     );
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _linkSub?.cancel();
     _clockOut?.dispose();
     _ticker.dispose();
@@ -1451,6 +1561,9 @@ class _HarnessPageState extends State<HarnessPage>
     // Chosen from the window's size (and fold) on every build, so a resize or
     // a fold mid-session re-lays the composer out.
     final layout = ComposerLayout.of(context);
+    if (layout.sideways) return _sidewaysComposer(layout);
+    _moreOpen = false; // only a sideways phone has it
+    _shownSticker = null;
     if (layout.pose == ComposerPose.table) return _tableComposer(layout);
     if (layout.pose == ComposerPose.upright) return _uprightComposer(layout);
     // Edge-to-edge: the coloured bars run to every screen edge. The blue header
@@ -1552,6 +1665,499 @@ class _HarnessPageState extends State<HarnessPage>
     );
   }
 
+  // ---- sideways: a phone on its side ----
+  // The bars stand at the edges, controls on the left and stickers on the
+  // right, so the staff between them has the full height and all 15 rows stay
+  // big enough to tap. The bars' colours run on into the side insets (the
+  // notch); the controls stay clear of them.
+  static const double _railWidth = 98; // the control rail, before its inset
+  static const double _stickerRailWidth = 65;
+
+  Widget _sidewaysComposer(ComposerLayout layout) {
+    final pad = MediaQuery.paddingOf(context);
+    final railRight = pad.left + _railWidth;
+    return PopScope(
+      canPop: !_moreOpen,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _closeMore();
+      },
+      child: Scaffold(
+        // A keyboard (naming a song) covers the music rather than squash it.
+        resizeToAvoidBottomInset: false,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Android's status bar sits on the header's blue.
+            if (pad.top > 0)
+              Container(
+                height: pad.top,
+                decoration: const BoxDecoration(
+                  color: Toy.header,
+                  border: Border(bottom: BorderSide(color: Toy.text, width: 3)),
+                ),
+              ),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    left: railRight,
+                    child: ExcludeSemantics(
+                      excluding: _moreOpen,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: _staff(layout)),
+                          _stickerRail(pad),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_pitchPickerOpen) ...[
+                    // A tap anywhere else puts the pitch choices away.
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: _togglePitchPicker,
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      child: CompositedTransformFollower(
+                        link: _pitchLink,
+                        showWhenUnlinked: false,
+                        targetAnchor: Alignment.centerLeft,
+                        followerAnchor: Alignment.centerRight,
+                        offset: const Offset(-20, 0),
+                        child: _pitchPopover(optionSize: 44),
+                      ),
+                    ),
+                  ],
+                  if (_moreOpen) ...[
+                    Positioned.fill(
+                      left: railRight,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: _closeMore,
+                        child: const ColoredBox(color: kPanelScrim),
+                      ),
+                    ),
+                    Positioned(
+                      left: railRight,
+                      top: 0,
+                      bottom: 0,
+                      width: math.min(
+                        kPanelWidth - 1,
+                        layout.size.width - railRight - 40,
+                      ),
+                      child: _morePanel(),
+                    ),
+                  ],
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: railRight,
+                    child: _controlRail(pad),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _closeMore() {
+    if (_moreOpen) setState(() => _moreOpen = false);
+  }
+
+  static const _railDeco = BoxDecoration(
+    color: Toy.header,
+    border: Border(right: BorderSide(color: Toy.text, width: 3)),
+  );
+
+  // Brand, Play, tempo, Undo and More. On a short window the buttons give up
+  // height evenly, never below a finger's 44.
+  Widget _controlRail(EdgeInsets pad) {
+    final copy = PaywallCopy.of(context);
+    Widget button({
+      Key? key,
+      required String label,
+      required double height,
+      Color color = Colors.white,
+      Color textColor = Toy.text,
+      String? emoji,
+      IconData? icon,
+      String? tooltip,
+      TextStyle? style,
+      bool across = false,
+      required VoidCallback onPressed,
+    }) => SizedBox(
+      key: key,
+      width: 80,
+      height: height,
+      child: ToyButton(
+        label: label,
+        tooltip: tooltip,
+        color: color,
+        radius: 12,
+        padding: const EdgeInsets.all(3),
+        onPressed: onPressed,
+        content: ToyFace(
+          emoji: emoji,
+          icon: icon,
+          label: label,
+          across: across,
+          style: style ?? Toy.label(9, textColor),
+        ),
+      ),
+    );
+    return DecoratedBox(
+      decoration: _railDeco,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const brand = 44.0, gap = 12.0, end = 6.0;
+          const play = 70.0, tempo = 50.0, small = 62.0;
+          final room = box.maxHeight - pad.bottom - brand - gap * 3 - end;
+          final k = math.min(1.0, room / (play + tempo + small * 2));
+          double h(double full) => math.max(44, full * k);
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              left: pad.left + 7,
+              bottom: pad.bottom + end,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 82,
+                  height: brand,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      height: brand,
+                      child: _brandTitle(small: true),
+                    ),
+                  ),
+                ),
+                button(
+                  label: _playing ? 'Stop' : 'Play',
+                  emoji: _playing ? '⏹️' : '▶️',
+                  color: _playing ? Toy.red : Toy.green,
+                  textColor: Colors.white,
+                  height: h(play),
+                  onPressed: _playStopPressed,
+                ),
+                const SizedBox(height: gap),
+                button(
+                  label: '${_bpm.round()}',
+                  emoji: '🎛️',
+                  tooltip: 'Tempo, ${_bpm.round()} beats per minute',
+                  across: true,
+                  height: h(tempo),
+                  onPressed: _openTempo,
+                ),
+                const SizedBox(height: gap),
+                button(
+                  label: 'Undo',
+                  emoji: '↩️',
+                  textColor: _undoStack.isEmpty ? Toy.line : Toy.text,
+                  height: h(small),
+                  onPressed: _undo,
+                ),
+                const SizedBox(height: gap),
+                // Stands in for Export and Share as the iPad's share-sheet
+                // anchor: their own buttons are gone once the panel closes.
+                SizedBox(
+                  key: _exportKey,
+                  child: button(
+                    key: _shareKey,
+                    label: copy.more,
+                    icon: Icons.menu_rounded,
+                    color: _moreOpen ? Toy.highlight : Colors.white,
+                    style: copy.label(9),
+                    height: h(small),
+                    onPressed: () => setState(() => _moreOpen = !_moreOpen),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Every button the rail has no room for, in the header's order and colours,
+  // under the trial ribbon while there is one.
+  Widget _morePanel() {
+    final copy = PaywallCopy.of(context);
+    Widget tile(
+      String label,
+      String emoji,
+      Color color,
+      Color textColor,
+      VoidCallback onPressed, {
+      bool locked = false,
+    }) => ToyButton(
+      label: label,
+      color: color,
+      radius: 12,
+      locked: locked,
+      padding: const EdgeInsets.all(4),
+      onPressed: () {
+        _closeMore();
+        onPressed();
+      },
+      content: ToyFace(
+        emoji: emoji,
+        label: label,
+        across: true,
+        locked: locked,
+        style: Toy.label(10, textColor),
+      ),
+    );
+    final tiles = [
+      if (!_purchases.unlocked)
+        tile('Premium', '⭐', Toy.accent, Colors.white, _openPaywall),
+      tile('New', '✨', Colors.white, Toy.text, _newSong),
+      tile('Random', '🎲', Colors.white, Toy.text, _randomize),
+      tile('Save', '💾', Toy.highlight, Toy.text, _saveFlow),
+      tile('Songs', '📂', Toy.purple, Colors.white, _openLibrary),
+      tile('Export', '📤', Toy.purple, Colors.white, _openExport),
+      tile('Share', '🔗', Toy.accent, Colors.white, _shareSong),
+      tile('MIDI', '🎹', Toy.green, Colors.white, _openMidi, locked: !_midiOn),
+    ];
+    final panel = SidePanel(
+      title: copy.more.toUpperCase(),
+      titleStyle: copy.label(10),
+      color: Toy.header,
+      background: Toy.header,
+      fromLeft: true,
+      onClose: _closeMore,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_showTrialBanner)
+            TrialBanner(
+              trial: _trial,
+              onTap: () {
+                _closeMore();
+                _openPaywall();
+              },
+            ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                const gap = 14.0, top = 14.0, end = 8.0;
+                final bottom = MediaQuery.paddingOf(context).bottom + end;
+                final rows = (tiles.length + 1) ~/ 2;
+                final h =
+                    ((box.maxHeight - top - bottom - gap * (rows - 1)) / rows)
+                        .clamp(44.0, 58.0);
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(21, top, 24, bottom),
+                  child: Column(
+                    children: [
+                      for (var r = 0; r < rows; r++) ...[
+                        if (r > 0) const SizedBox(height: gap),
+                        SizedBox(
+                          height: h,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: tiles[r * 2]),
+                              const SizedBox(width: gap),
+                              Expanded(
+                                child: r * 2 + 1 < tiles.length
+                                    ? tiles[r * 2 + 1]
+                                    : const SizedBox(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return panel;
+    // Slides out from behind the rail.
+    return ClipRect(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 1, end: 0),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        builder: (context, t, child) =>
+            FractionalTranslation(translation: Offset(-t, 0), child: child),
+        child: panel,
+      ),
+    );
+  }
+
+  // The stickers in a column that scrolls, over a pinned add button. The
+  // chosen one is lit, and holding it offers its pitch.
+  Widget _stickerRail(EdgeInsets pad) {
+    // A loaded song's chosen sticker may not be one of its set.
+    final stickers = [
+      if (!_palette.contains(_selected)) _selected,
+      ..._palette,
+    ];
+    while (_stickerKeys.length < stickers.length) {
+      _stickerKeys.add(GlobalKey());
+    }
+    if (_shownSticker != _selected) {
+      _shownSticker = _selected;
+      final key = _stickerKeys[stickers.indexOf(_selected)];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final edge in const [
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ]) {
+          final c = key.currentContext;
+          if (c != null && c.mounted) {
+            Scrollable.ensureVisible(c, alignmentPolicy: edge);
+          }
+        }
+      });
+    }
+    final chosen = stickers.indexOf(_selected);
+    return Container(
+      width: _stickerRailWidth + pad.right,
+      decoration: const BoxDecoration(
+        color: Toy.panel,
+        border: Border(left: BorderSide(color: Toy.text, width: 3)),
+      ),
+      padding: EdgeInsets.only(left: 4, right: pad.right),
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 6),
+              child: Column(
+                children: [
+                  for (final (i, e) in stickers.indexed)
+                    SizedBox(
+                      key: _stickerKeys[i],
+                      height: 53,
+                      child: Center(
+                        child: i == chosen
+                            ? CompositedTransformTarget(
+                                link: _pitchLink,
+                                child: _railSticker(e, on: true),
+                              )
+                            : _railSticker(e, on: false),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: 4, bottom: math.max(8, pad.bottom)),
+            child: Semantics(
+              button: true,
+              label: 'Add a sound',
+              onTap: _openPicker,
+              child: ExcludeSemantics(
+                child: GestureDetector(
+                  onTap: _openPicker,
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECEFF1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Toy.line, width: 3),
+                    ),
+                    child: const Icon(Icons.add_rounded, color: Toy.text),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _railSticker(String e, {required bool on}) => Semantics(
+    button: true,
+    selected: on,
+    label: 'Sound $e',
+    hint: on ? 'Long press to change pitch' : null,
+    value: on && _pitchManuallySet ? _pitchName(_selectedPitchOffset) : null,
+    onTap: () => _select(e),
+    onLongPress: on ? _togglePitchPicker : null,
+    child: ExcludeSemantics(
+      child: GestureDetector(
+        onTap: () => _select(e),
+        onLongPress: on ? _togglePitchPicker : null,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? Toy.highlight : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: on ? Border.all(color: Toy.text, width: 3) : null,
+                boxShadow: [
+                  on
+                      ? const BoxShadow(color: Toy.text, offset: Offset(2, 2))
+                      : const BoxShadow(
+                          color: Color(0x24000000),
+                          offset: Offset(0, 2),
+                          blurRadius: 5,
+                        ),
+                ],
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(e, style: const TextStyle(fontSize: 24)),
+              ),
+            ),
+            // Shows the pitch new notes get; holding the sticker changes it.
+            if (on && _pitchManuallySet)
+              Positioned(
+                right: -3,
+                top: -3,
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  alignment: Alignment.center,
+                  decoration: toyBox(
+                    fill: Toy.highlight,
+                    radius: 999,
+                    border: 2,
+                    shadow: false,
+                  ),
+                  child: FittedBox(
+                    child: Text(
+                      _pitchSymbol(_selectedPitchOffset),
+                      style: Toy.label(8),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   // ---- upright: an iPad held upright, or any tall window without a fold ----
   // The phone's order: the control deck under the status bar (which sits on
   // its blue), the palette under it, then the full staff filling the rest.
@@ -1641,7 +2247,7 @@ class _HarnessPageState extends State<HarnessPage>
 
   // Brand mark — the rounded app icon + wordmark. Always the top-left title
   // (never the song name).
-  Widget _brandTitle() => Semantics(
+  Widget _brandTitle({bool small = false}) => Semantics(
     button: true,
     label: 'Emojio. Long-press to manage your purchase',
     child: GestureDetector(
@@ -1653,23 +2259,30 @@ class _HarnessPageState extends State<HarnessPage>
         mainAxisSize: MainAxisSize.min,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(small ? 6 : 8),
             child: Image.asset(
               'assets/branding/app_icon.png',
-              width: 34,
-              height: 34,
+              width: small ? 24 : 34,
+              height: small ? 24 : 34,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.medium,
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: small ? 5 : 8),
           Text(
             'Emojio',
-            style: Toy.label(14, Colors.white).copyWith(
-              shadows: const [Shadow(color: Toy.text, offset: Offset(2, 2))],
+            // A logo with no room to grow in the rail, so large text leaves it be.
+            textScaler: small ? TextScaler.noScaling : null,
+            style: Toy.label(small ? 7.5 : 14, Colors.white).copyWith(
+              shadows: [
+                Shadow(
+                  color: Toy.text,
+                  offset: small ? const Offset(1, 1) : const Offset(2, 2),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: small ? 0 : 4),
         ],
       ),
     ),
@@ -1929,31 +2542,52 @@ class _HarnessPageState extends State<HarnessPage>
       );
 
   void _setBpm(double v) {
-    setState(() => _bpm = v);
+    setState(() => _applyBpm(v));
+  }
+
+  // Every tempo change goes through here, so a song that's playing keeps its
+  // place at the new tempo, and gear following the clock keeps up.
+  void _applyBpm(double v) {
+    _bpm = v;
+    _transport.setBpm(v, _nowMs);
     if (_clockOut?.isRunning ?? false) _clockOut!.setBpm(v);
   }
 
   // Dismissal comes free with the sheet: drag it down, tap outside, or press back.
-  void _openTempo() => showModalBottomSheet<void>(
-    context: context,
-    anchorPoint: foldAnchor(context),
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (_) => StatefulBuilder(
-      // The sheet reads _bpm off the page state, so it has to rebuild on the
-      // same drag that rebuilds the header behind it.
+  void _openTempo() {
+    _closeMore();
+    // The sheet reads _bpm off the page state, so it has to rebuild on the
+    // same drag that rebuilds the header behind it.
+    Widget sheet({bool titled = true}) => StatefulBuilder(
       builder: (ctx, setSheet) => TempoSheet(
         bpm: _bpm,
+        titled: titled,
         onChanged: (v) {
           setSheet(() {});
           _setBpm(v);
         },
       ),
-    ),
-  );
+    );
+    if (ComposerLayout.of(context).sideways) {
+      showSidePanel<void>(
+        context,
+        title: 'TEMPO',
+        builder: (_) =>
+            Center(child: SingleChildScrollView(child: sheet(titled: false))),
+      );
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      anchorPoint: foldAnchor(context),
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => sheet(),
+    );
+  }
 
   // Stands in for the pill on a handset. It keeps the BPM on show, so the header
   // gives up nothing by handing the slider to the sheet.
@@ -2297,7 +2931,7 @@ class _HarnessPageState extends State<HarnessPage>
     );
   }
 
-  Widget _pitchPopover() => Material(
+  Widget _pitchPopover({double optionSize = 36}) => Material(
     color: Colors.transparent,
     child: Container(
       padding: const EdgeInsets.all(6),
@@ -2305,17 +2939,17 @@ class _HarnessPageState extends State<HarnessPage>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _pitchOption(-1),
+          _pitchOption(-1, optionSize),
           const SizedBox(width: 6),
-          _pitchOption(0),
+          _pitchOption(0, optionSize),
           const SizedBox(width: 6),
-          _pitchOption(1),
+          _pitchOption(1, optionSize),
         ],
       ),
     ),
   );
 
-  Widget _pitchOption(int offset) {
+  Widget _pitchOption(int offset, double size) {
     final selected = offset == _selectedPitchOffset;
     return Semantics(
       button: true,
@@ -2327,8 +2961,8 @@ class _HarnessPageState extends State<HarnessPage>
           onTap: () => _setPitchOffset(offset),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 90),
-            width: 36,
-            height: 36,
+            width: size,
+            height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: _pitchFill(offset, selected: selected),
@@ -2437,16 +3071,30 @@ class _HarnessPageState extends State<HarnessPage>
   // gutter's torn edge, which overhangs the grid by up to 16.
   static const double _handsetLead = 16.0;
   static const double _handsetMinStepY = 24.0;
-  static const _handsetSpec = StaffSpec(
-    padLeft: _handsetLead,
-    fixedStepX: _handsetStepX,
-  );
+  // On its side a phone has the width for more, narrower columns.
+  static const double _sidewaysStepX = 49.0;
+  static const double _sidewaysGutter = 94.0;
+
+  /// Keeps the same step at the staff's left edge when a turn changes how wide
+  /// the columns are.
+  void _keepStaffPlace(double stepX) {
+    final was = _staffStepX;
+    _staffStepX = stepX;
+    if (was == null || was == stepX || !_handsetScroll.hasClients) return;
+    final offset = _handsetScroll.positions.first.pixels * stepX / was;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_handsetScroll.hasClients) return;
+      final p = _handsetScroll.position;
+      _handsetScroll.jumpTo(offset.clamp(0, p.maxScrollExtent).toDouble());
+    });
+  }
 
   Widget _staff(ComposerLayout layout) => LayoutBuilder(
+    key: layout.compact || layout.sideways ? _phoneStaffKey : null,
     builder: (context, constraints) {
       final reduceMotion =
           MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-      final handset = layout.compact;
+      final handset = layout.compact || layout.sideways;
       // The full staff runs the window's width, less its side insets, so a
       // vertical fold sits at the band's centre minus the left inset.
       final band = layout.verticalBand;
@@ -2478,40 +3126,38 @@ class _HarnessPageState extends State<HarnessPage>
       // The note grid. On handset the clef/labels live in a pinned gutter,
       // so the grid draws with only a short lead (clear of the torn edge) and
       // a fixed column width.
-      StaffPainter gridPainter({
-        required bool withGutter,
-        double? fixedStepX,
-      }) => StaffPainter(
-        foldX: withGutter ? fullSpec.foldX : null,
-        padRight: withGutter ? fullSpec.padRight : 0,
-        foldGap: withGutter ? fullSpec.foldGap : 0,
-        maxNoteToStep: withGutter ? fullSpec.maxNoteToStep : null,
-        notes: _notes,
-        cols: kCols,
-        rows: _rows,
-        isPlaying: _playing,
-        currentStep: _currentStep,
-        playheadFrac: _playheadFrac,
-        tMs: _nowMs,
-        cursorStep: _playing || !_shuttled ? -1 : _cursorStep,
-        rowLabels: withGutter ? labels : null,
-        showClef: withGutter && showClef,
-        reduceMotion: reduceMotion,
-        padLeft: withGutter ? 88.0 : _handsetLead,
-        drawGutter: withGutter,
-        fixedStepX: fixedStepX,
-      );
+      StaffPainter gridPainter({required bool withGutter, StaffSpec? spec}) =>
+          StaffPainter(
+            foldX: withGutter ? fullSpec.foldX : null,
+            padRight: withGutter ? fullSpec.padRight : 0,
+            foldGap: withGutter ? fullSpec.foldGap : 0,
+            maxNoteToStep: withGutter
+                ? fullSpec.maxNoteToStep
+                : spec?.maxNoteToStep,
+            margins: spec?.margins,
+            notes: _notes,
+            cols: kCols,
+            rows: _rows,
+            isPlaying: _playing,
+            currentStep: _currentStep,
+            playheadFrac: _playheadFrac,
+            tMs: _nowMs,
+            cursorStep: _playing || !_shuttled ? -1 : _cursorStep,
+            rowLabels: withGutter ? labels : null,
+            showClef: withGutter && showClef,
+            reduceMotion: reduceMotion,
+            padLeft: withGutter ? 88.0 : _handsetLead,
+            drawGutter: withGutter,
+            fixedStepX: spec?.fixedStepX,
+          );
 
-      Widget grid(Size size, {double? fixedStepX, required bool withGutter}) =>
+      Widget grid(Size size, {StaffSpec? spec, required bool withGutter}) =>
           RepaintBoundary(
             child: ListenableBuilder(
               listenable: _repaint,
               builder: (context, _) => CustomPaint(
                 size: size,
-                painter: gridPainter(
-                  withGutter: withGutter,
-                  fixedStepX: fixedStepX,
-                ),
+                painter: gridPainter(withGutter: withGutter, spec: spec),
               ),
             ),
           );
@@ -2534,7 +3180,7 @@ class _HarnessPageState extends State<HarnessPage>
               globalPosition: d.globalPosition,
             ),
             onPanStart: (d) {
-              _snapshotForUndo();
+              _gestureSaved = false;
               _lastPainted = null;
               _paintAt(d.localPosition, size, spec: fullSpec);
             },
@@ -2555,15 +3201,40 @@ class _HarnessPageState extends State<HarnessPage>
         // scroll and the placement gestures never fight).
         // Never squeeze the rows below a tappable pitch: if the staff is too
         // short for that, it scrolls up and down as well as sideways.
-        final minH = staffHeightForStep(_handsetMinStepY, _rows);
-        final h = math.max(constraints.maxHeight, minH);
-        final gridSize = Size(_handsetLead + kCols * _handsetStepX, h);
+        final stepX = layout.sideways ? _sidewaysStepX : _handsetStepX;
+        final gutter = layout.sideways ? _sidewaysGutter : StaffMetrics.gutter;
+        _keepStaffPlace(stepX);
+        final double h;
+        StaffMargins? margins;
+        if (layout.sideways) {
+          // Every point of height goes to the rows: slim margins, and paper but
+          // no row under the home indicator.
+          final under = MediaQuery.paddingOf(context).bottom;
+          final room = constraints.maxHeight - under;
+          final rowsMin = _handsetMinStepY * (_rows - 1);
+          final m = math.max(
+            12.0,
+            math.min(room * 0.035, (room - rowsMin) / 2),
+          );
+          margins = (top: m, bottom: m + under);
+          h = math.max(constraints.maxHeight, rowsMin + m * 2 + under);
+        } else {
+          final minH = staffHeightForStep(_handsetMinStepY, _rows);
+          h = math.max(constraints.maxHeight, minH);
+        }
+        final spec = StaffSpec(
+          padLeft: _handsetLead,
+          fixedStepX: stepX,
+          maxNoteToStep: layout.sideways ? 0.88 : null,
+          margins: margins,
+        );
+        final gridSize = Size(_handsetLead + kCols * stepX, h);
         body = Stack(
           children: [
             Row(
               children: [
                 SizedBox(
-                  width: StaffMetrics.gutter,
+                  width: gutter,
                   height: h,
                   // Repaint with the staff so the clef's play-time rainbow
                   // animates (the ticker bumps _repaint each frame).
@@ -2577,6 +3248,8 @@ class _HarnessPageState extends State<HarnessPage>
                           showClef: showClef,
                           isPlaying: _playing,
                           tMs: _nowMs,
+                          margins: margins,
+                          lineLeft: layout.sideways ? 6 : 20,
                         ),
                       ),
                     ),
@@ -2592,27 +3265,17 @@ class _HarnessPageState extends State<HarnessPage>
                         onTapUp: (d) => _toggleAt(
                           d.localPosition,
                           gridSize,
-                          spec: _handsetSpec,
+                          spec: spec,
                           globalPosition: d.globalPosition,
                         ),
                         // Hold a placed note to grab it, then drag to move
                         // (holding still wins over the horizontal scroll).
-                        onLongPressStart: (d) => _grabAt(
-                          d.localPosition,
-                          gridSize,
-                          spec: _handsetSpec,
-                        ),
-                        onLongPressMoveUpdate: (d) => _dragTo(
-                          d.localPosition,
-                          gridSize,
-                          spec: _handsetSpec,
-                        ),
+                        onLongPressStart: (d) =>
+                            _grabAt(d.localPosition, gridSize, spec: spec),
+                        onLongPressMoveUpdate: (d) =>
+                            _dragTo(d.localPosition, gridSize, spec: spec),
                         onLongPressEnd: (_) => _dropNote(),
-                        child: grid(
-                          gridSize,
-                          withGutter: false,
-                          fixedStepX: _handsetStepX,
-                        ),
+                        child: grid(gridSize, withGutter: false, spec: spec),
                       ),
                     ),
                   ),
@@ -2624,12 +3287,14 @@ class _HarnessPageState extends State<HarnessPage>
             // shown: the handset grid always runs wider than the screen, and
             // the rip is what says the staff scrolls.
             Positioned(
-              left: StaffMetrics.gutter - 8,
+              left: gutter - 8,
               top: 0,
               bottom: 0,
               width: 24,
               child: IgnorePointer(
-                child: CustomPaint(painter: TornEdgePainter(rows: _rows)),
+                child: CustomPaint(
+                  painter: TornEdgePainter(rows: _rows, margins: margins),
+                ),
               ),
             ),
           ],
@@ -2655,25 +3320,40 @@ class _HarnessPageState extends State<HarnessPage>
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('🔇', style: TextStyle(fontSize: 48)),
-            const SizedBox(height: 12),
-            Text('No baked voices found.', style: Toy.label(12)),
-            const SizedBox(height: 10),
-            Text(
-              'Run tools/bake-voices.html, then unzip the output into '
-              'app/assets/voices/ (must contain manifest.json).',
-              textAlign: TextAlign.center,
-              style: Toy.label(8).copyWith(height: 1.6),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              msg,
-              style: const TextStyle(fontSize: 11, color: Colors.black54),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🔇', style: TextStyle(fontSize: 48)),
+              const SizedBox(height: 12),
+              Text(
+                "Emojio couldn't start",
+                textAlign: TextAlign.center,
+                style: Toy.label(12),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Close Emojio and open it again.\n'
+                'Your saved songs are safe.',
+                textAlign: TextAlign.center,
+                style: Toy.label(8).copyWith(height: 1.6),
+              ),
+              const SizedBox(height: 16),
+              const SelectableText(
+                'Still stuck? brendan@madewithbestpractice.com',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Colors.black54),
+              ),
+              // The cause, for developers only.
+              if (kDebugMode) ...[
+                const SizedBox(height: 16),
+                Text(
+                  msg,
+                  style: const TextStyle(fontSize: 11, color: Colors.black54),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     ),
@@ -2702,19 +3382,23 @@ class _NameDialogState extends State<_NameDialog> {
     super.dispose();
   }
 
+  // Keeps the keyboard up when the phone turns.
+  final _field = GlobalKey();
+
   String _clean(String v) => v.trim().isEmpty ? 'Untitled' : v.trim();
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Name your song', style: TextStyle(fontSize: 14)),
-    content: TextField(
+  Widget build(BuildContext context) {
+    const title = Text('Name your song', style: TextStyle(fontSize: 14));
+    final field = TextField(
+      key: _field,
       controller: _ctrl,
       autofocus: true,
       style: const TextStyle(fontSize: 12),
       decoration: const InputDecoration(hintText: 'e.g. Happy Robot'),
       onSubmitted: (v) => Navigator.pop(context, _clean(v)),
-    ),
-    actions: [
+    );
+    final actions = [
       TextButton(
         onPressed: () => Navigator.pop(context),
         child: const Text('Cancel'),
@@ -2723,8 +3407,38 @@ class _NameDialogState extends State<_NameDialog> {
         onPressed: () => Navigator.pop(context, _clean(_ctrl.text)),
         child: const Text('Save'),
       ),
-    ],
-  );
+    ];
+    if (!ComposerLayout.of(context).sideways) {
+      return AlertDialog(title: title, content: field, actions: actions);
+    }
+    // The keyboard leaves a sideways phone a strip 125 to 180 tall: everything
+    // on two lines, at the top of it.
+    return Dialog(
+      alignment: Alignment.topCenter,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 10, 18, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(child: field),
+                  const SizedBox(width: 12),
+                  for (final a in actions) ...[const SizedBox(width: 6), a],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Bottom sheet listing saved songs with a mini staff preview.

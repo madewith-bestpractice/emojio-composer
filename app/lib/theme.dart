@@ -13,6 +13,9 @@ class Toy {
   static const green = Color(0xFF4CAF50);
   static const red = Color(0xFFF44336);
   static const purple = Color(0xFFAB47BC);
+  // The app icon's teal (the middle of its gradient): launch screen, boot
+  // splash and emoji picker. Keep in step with flutter_native_splash in pubspec.
+  static const brand = Color(0xFF1BD8B0);
 
   static const font = 'PressStart2P';
 
@@ -29,10 +32,12 @@ class ToyButton extends StatefulWidget {
   final Color textColor;
   final VoidCallback? onPressed;
   final double fontSize;
+  final String? fontFamily; // for a language the pixel font has no letters for
   final EdgeInsets padding;
   final double radius; // corner radius: 30 = pill, smaller = squircle chip
   final String? tooltip; // accessible name + long-press hint (needed for icon-only chips)
   final bool locked; // a Premium feature the user doesn't have yet: trailing 🔒
+  final Widget? content; // drawn instead of the emoji + label row, which still name it
 
   const ToyButton({
     super.key,
@@ -42,10 +47,12 @@ class ToyButton extends StatefulWidget {
     this.textColor = Colors.white,
     required this.onPressed,
     this.fontSize = 9,
+    this.fontFamily,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     this.radius = 30,
     this.tooltip,
     this.locked = false,
+    this.content,
   });
 
   @override
@@ -84,7 +91,7 @@ class _ToyButtonState extends State<ToyButton> {
           border: Border.all(color: Toy.text, width: 3),
           boxShadow: [BoxShadow(color: Toy.text, offset: Offset(offset, offset))],
         ),
-        child: Row(
+        child: widget.content ?? Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.emoji != null) ...[
@@ -92,7 +99,9 @@ class _ToyButtonState extends State<ToyButton> {
               if (widget.label != null) const SizedBox(width: 6),
             ],
             if (widget.label != null)
-              Text(widget.label!.toUpperCase(), style: Toy.label(widget.fontSize, widget.textColor)),
+              Text(widget.label!.toUpperCase(),
+                  style: Toy.label(widget.fontSize, widget.textColor)
+                      .copyWith(fontFamily: widget.fontFamily)),
             if (widget.locked) ...[
               const SizedBox(width: 6),
               Text('🔒', style: TextStyle(fontSize: widget.fontSize)),

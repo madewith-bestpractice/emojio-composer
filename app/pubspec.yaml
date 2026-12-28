@@ -16,10 +16,10 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.7+19
+version: 1.1.12+24
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.12.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -37,7 +37,12 @@ dependencies:
   flutter_soloud: ^4.0.12
   path_provider: ^2.1.6
   flutter_secure_storage: ^10.3.1
-  flutter_midi_command: ^1.0.2
+  # 1.4.0's Android side survives a USB device being unplugged (1.0.2 crashed the app).
+  flutter_midi_command: ^1.4.0
+  # Bluetooth MIDI on Android (iOS and macOS use Apple's own pairing panels instead).
+  flutter_midi_command_ble: ^1.4.0
+  # Imported for its permission and Bluetooth-state checks (it's the BLE transport's own dependency).
+  universal_ble: ^2.3.0
   audio_session: ^0.2.4
   share_plus: ^13.2.0
   flutter_quick_video_encoder: ^1.7.2
@@ -61,8 +66,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
+  flutter_midi_command_platform_interface: ^1.4.0 # the fake MIDI system in tests
 
-# flutter_midi_command_darwin 1.0.2 never connects a virtual MIDI source that has no
+# flutter_midi_command_darwin (1.0.2 to 1.4.0) never connects a virtual MIDI source that has no
 # destination of the same name. Patched copy; see third_party/flutter_midi_command_darwin/README.md.
 dependency_overrides:
   flutter_midi_command_darwin:
@@ -76,24 +82,25 @@ flutter_launcher_icons:
   # padded transparent logo rather than the full-bleed square. logo.png already
   # carries its own padding; the default 16% inset on top of it would shrink the
   # notes to ~50% of the visible area vs 68% on the store listing, so trim it.
-  # Dec 2026 icon: navy notes with smiling faces on a teal gradient. icon_bg.png
-  # is that gradient alone and logo.png the notes alone, both split out of
-  # app_icon.png.
+  # The big singing note: one eighth note whose head is a face. Every source here
+  # is drawn by store/icon/make_icon.py; change the shapes there, not the PNGs.
   adaptive_icon_background: "assets/branding/icon_bg.png"
   adaptive_icon_foreground: "assets/branding/logo.png"
   adaptive_icon_foreground_inset: 5
+  adaptive_icon_monochrome: "../store/icon/icon-mono.png"
   ios: true
+  image_path_ios_dark_transparent: "../store/icon/icon-dark.png"
+  image_path_ios_tinted_grayscale: "../store/icon/icon-tinted.png"
   remove_alpha_ios: true # iOS icons must be opaque
   macos:
     generate: true
     image_path: "assets/branding/app_icon.png"
 
 # Native launch screen: `dart run flutter_native_splash:create`
-# Brand yellow with the notes logo centred (the new icon's bright square would
-# sit oddly on it); the in-app splash, the same logo tiled on the same yellow,
-# follows during boot.
+# The icon teal with the singing-note logo centred; the in-app splash, the same logo
+# tiled on the same teal, follows during boot.
 flutter_native_splash:
-  color: "#fff696"
+  color: "#1bd8b0" # Toy.brand, the icon teal
   image: "assets/branding/logo.png"
   ios: true
   android: false # Android keeps its own launch screen

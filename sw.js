@@ -1,4 +1,4 @@
-const CACHE = 'emojio-v2';
+const CACHE = 'emojio-v3';
 const SHELL = ['/', '/index.html', '/Tone.js', '/emojio-icon.png'];
 
 self.addEventListener('install', (e) => {
