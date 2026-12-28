@@ -7,7 +7,6 @@ import 'package:emojio/layout.dart';
 import 'package:emojio/main.dart';
 import 'package:emojio/song.dart';
 import 'package:emojio/splash.dart';
-import 'package:emojio/staff_painter.dart';
 import 'package:emojio/store_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -19,7 +18,13 @@ import 'fake_services.dart';
 const emojiFont = 'Apple Color Emoji';
 
 class RenderPose {
-  const RenderPose(this.name, this.size, this.padding, {this.dpr = 3, this.fold});
+  const RenderPose(
+    this.name,
+    this.size,
+    this.padding, {
+    this.dpr = 3,
+    this.fold,
+  });
 
   final String name;
   final Size size;
@@ -56,13 +61,15 @@ Future<void> loadRenderFonts() async {
 }
 
 List<Song> _library() => [
-  for (final (name, song) in demoLibrary())
+  for (final (i, (name, song)) in demoLibrary().indexed)
     Song.fresh(
-      name: name,
-      bpm: song.bpm,
-      palette: song.palette,
-      selectedEmoji: song.palette.first,
-    )..notes = song.notes,
+        name: name,
+        bpm: song.bpm,
+        palette: song.palette,
+        selectedEmoji: song.palette.first,
+      )
+      ..notes = song.notes
+      ..updatedAt -= i * 1000, // the list sorts by this, newest first
 ];
 
 /// Gives the window [pose]'s shape, as turning or folding a device would.

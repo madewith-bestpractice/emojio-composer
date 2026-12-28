@@ -20,7 +20,7 @@ void main() {
       for (final size in const [
         Size(390, 844),
         Size(466, 678),
-        Size(844, 390),
+        Size(678, 466),
       ]) {
         expect(
           ComposerLayout.resolve(size, const []).pose,
@@ -30,13 +30,28 @@ void main() {
       }
     });
 
-    test('the phone header stacks upright and runs in one row on its side', () {
+    test('a phone on its side gets the bars at its sides', () {
+      for (final size in const [
+        Size(852, 393),
+        Size(667, 375),
+        Size(915, 412),
+        Size(568, 320),
+      ]) {
+        expect(
+          ComposerLayout.resolve(size, const []).pose,
+          ComposerPose.sideways,
+          reason: '$size',
+        );
+      }
+    });
+
+    test('a small window stacks its header, or runs it in one row if wide', () {
       expect(
         ComposerLayout.resolve(const Size(466, 678), const []).oneRowHeader,
         isFalse,
       );
       expect(
-        ComposerLayout.resolve(const Size(844, 390), const []).oneRowHeader,
+        ComposerLayout.resolve(const Size(678, 466), const []).oneRowHeader,
         isTrue,
       );
     });
@@ -118,17 +133,20 @@ void main() {
   });
 
   group('orientation requests', () {
-    test('phone-sized windows stand upright', () {
-      expect(preferredOrientationsFor(const Size(390, 844)), [
-        DeviceOrientation.portraitUp,
-      ]);
-      expect(preferredOrientationsFor(const Size(466, 678)), [
-        DeviceOrientation.portraitUp,
-      ]);
-      // A phone that is on its side right now still asks to stand up.
-      expect(preferredOrientationsFor(const Size(844, 390)), [
-        DeviceOrientation.portraitUp,
-      ]);
+    test('a phone turns either way, but not upside down', () {
+      for (final size in const [Size(390, 844), Size(844, 390)]) {
+        expect(preferredOrientationsFor(size), [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]);
+      }
+    });
+
+    test('a closed iPhone Duo stands upright', () {
+      for (final size in const [Size(466, 678), Size(678, 466)]) {
+        expect(preferredOrientationsFor(size), [DeviceOrientation.portraitUp]);
+      }
     });
 
     test('roomy windows compose in landscape', () {

@@ -102,10 +102,10 @@ ComposerServices fakeServices({
   song: song,
 );
 
-/// Stands in for the shared-link stream: listening works, no link arrives.
+/// Stands in for the shared-link stream: listening works, no link arrives. Left
+/// in place, because the composer stops listening after the test's tear-downs.
 void noSharedLinks(WidgetTester tester) {
   const links = MethodChannel('com.llfbandit.app_links/events');
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(links, (_) async => null);
-  addTearDown(() => messenger.setMockMethodCallHandler(links, null));
 }
