@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../layout.dart';
 import '../theme.dart';
 import 'access.dart';
+import 'grown_up_check.dart';
 import 'paywall_copy.dart';
 import 'purchases.dart';
 import 'trial.dart';
@@ -48,6 +50,11 @@ class _UnlockSheetState extends State<UnlockSheet> {
   // use, after the purchase had landed, and the sheet would never close.
   late final bool _ownedAtOpen;
 
+  /// The grown-up check is up, in the offer's place: children use Emojio, so
+  /// it comes before every purchase. Restore spends nothing and stays free of
+  /// it, and Emojio isn't in the Kids Category, so the two legal links do too.
+  bool _asking = false;
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +83,10 @@ class _UnlockSheetState extends State<UnlockSheet> {
     setState(() {});
     // Bought or restored from this sheet — dismiss back to the composer.
     if (_p.unlocked && !_ownedAtOpen) widget.onClose();
+  }
+
+  void _answered() {
+    if (mounted) setState(() => _asking = false);
   }
 
   Widget _restoreButton({bool primary = false}) => _p.restoring
@@ -288,7 +299,7 @@ class _UnlockSheetState extends State<UnlockSheet> {
         fontSize: 11 * _copy.labelScale,
         fontFamily: _copy.fontFamily,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        onPressed: _p.buy,
+        onPressed: () => setState(() => _asking = true),
       ),
     );
   }
@@ -298,7 +309,24 @@ class _UnlockSheetState extends State<UnlockSheet> {
     _copy = PaywallCopy.of(context);
     return DefaultTextStyle.merge(
       style: _copy.style(const TextStyle()),
-      child: _p.unlocked ? _owned() : _offer(),
+      child: _p.unlocked
+          ? _owned()
+          : _asking
+          // Android's back button and a tap outside go back to the offer.
+          ? PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (popped, _) {
+                if (!popped) _answered();
+              },
+              child: GrownUpCheck(
+                onPass: () {
+                  _answered();
+                  _p.buy();
+                },
+                onCancel: _answered,
+              ),
+            )
+          : _offer(),
     );
   }
 
