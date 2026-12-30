@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/grown_up.dart';
 import '../support/renders.dart';
 
 const _notch = RenderPose(
@@ -446,6 +447,24 @@ void main() {
       await settle(tester);
       expect(tester.takeException(), isNull);
       await saveRender(tester, 'words-${copy.locale}-paywall');
+      // The grown-up check: every key in view without a scroll.
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is ToyButton && (w.label ?? '').startsWith(copy.getPremium),
+        ),
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(askedNumber(copy), isNotNull);
+      for (final f in [
+        for (var d = 0; d < 10; d++) gateKey('$d'),
+        gateKey(copy.gateDelete),
+        gateKey(copy.gateGo.toUpperCase()),
+        find.text(copy.notNow),
+      ]) {
+        _expectInView(tester, _button, f);
+      }
+      await saveRender(tester, 'words-${copy.locale}-check');
       Navigator.of(tester.element(find.byType(UnlockSheet))).pop();
       await settle(tester);
       presentTrialOver(tester.element(find.byType(HarnessPage)));

@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_purchases.dart';
 import '../support/fake_services.dart';
+import '../support/grown_up.dart';
+import '../support/renders.dart';
 
 // The system faces the real app falls back to.
 const _fallback = ['Apple Color Emoji', 'Kana', 'Hangul'];
@@ -43,6 +45,7 @@ const _prices = {
 
 void main() {
   setUpAll(() async {
+    await loadRenderFonts();
     await _font('PressStart2P', 'assets/fonts/PressStart2P-Regular.ttf');
     await _font(
       'Apple Color Emoji',
@@ -82,6 +85,14 @@ void main() {
         (c.paidNotUnlocked, en.paidNotUnlocked),
         (c.paidStillLocked, en.paidStillLocked),
         (c.trialOverFree, en.trialOverFree),
+        (c.gateTitle, en.gateTitle),
+        (c.gateText, en.gateText),
+        (c.gateWrong, en.gateWrong),
+        (c.gateGo, en.gateGo),
+        (c.gateDelete, en.gateDelete),
+        (c.gateNothingTyped, en.gateNothingTyped),
+        (c.gateTyped('4'), en.gateTyped('4')),
+        (c.inWords(47), en.inWords(47)),
       ]) {
         expect(a, isNot(b), reason: c.locale.languageCode);
       }
@@ -132,6 +143,25 @@ void main() {
           sheet(FakePurchaseManager(price: price), PremiumFeature.voices),
           c.blurb(PremiumFeature.voices),
         );
+
+        // The grown-up check, from this language's buy button.
+        await show('offer', sheet(FakePurchaseManager(price: price)), price);
+        final buy = find.textContaining(price);
+        await tester.ensureVisible(buy);
+        await tester.tap(buy);
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text(c.gateText), findsOneWidget);
+        expect(askedNumber(c), isNotNull);
+        final check = 'check${scale == 1 ? '' : '-large'}';
+        await _save(tester, '$lang-$check');
+        await tester.ensureVisible(gateKey('0'));
+        await typeNumber(tester, c, 20); // never the number asked for
+        expect(tester.takeException(), isNull);
+        expect(find.text(c.gateWrong), findsOneWidget);
+        await _save(tester, '$lang-$check-wrong');
+
         await show(
           'paid',
           sheet(FakePurchaseManager()..paidNotUnlocked = true),
