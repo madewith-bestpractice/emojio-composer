@@ -67,6 +67,20 @@ class PaywallCopy {
   /// ...and what a panel's X is called to VoiceOver and TalkBack.
   final String close;
 
+  /// The grown-up check before a purchase: a number in words, to be typed.
+  final String gateTitle;
+  final String gateText;
+  final String gateWrong;
+  final String gateGo;
+
+  /// Said by a screen reader: the delete key, and what is typed so far.
+  final String gateDelete;
+  final String gateNothingTyped;
+  final String Function(String digits) gateTyped;
+
+  /// 21 to 99, no round tens, as this language writes it out.
+  final String Function(int n) inWords;
+
   const PaywallCopy({
     required this.locale,
     required this.features,
@@ -104,6 +118,14 @@ class PaywallCopy {
     required this.seePremium,
     required this.more,
     required this.close,
+    required this.gateTitle,
+    required this.gateText,
+    required this.gateWrong,
+    required this.gateGo,
+    required this.gateDelete,
+    required this.gateNothingTyped,
+    required this.gateTyped,
+    required this.inWords,
   });
 
   /// The pixel font has no Japanese or Korean, and mixing it in leaves huge
@@ -240,10 +262,22 @@ const _en = PaywallCopy(
   seePremium: 'See Premium',
   more: 'More',
   close: 'Close',
+  gateTitle: 'Ask a grown-up',
+  gateText: 'Grown-ups: type this number to go on.',
+  gateWrong: "That's not it. Here is a new number.",
+  gateGo: 'Go on',
+  gateDelete: 'Delete the last digit',
+  gateNothingTyped: 'Nothing typed yet',
+  gateTyped: _enTyped,
+  inWords: _enInWords,
 );
 String _enIsPremium(String f) => '$f is Premium';
 String _enTrialLeft(int d) =>
     'Premium free for $d more ${d == 1 ? 'day' : 'days'}';
+String _enTyped(String d) => 'Typed $d';
+String _enInWords(int n) =>
+    '${const ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'][n ~/ 10 - 2]}-'
+    '${const ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n % 10 - 1]}';
 
 // Latin American Spanish: es-MX on the App Store, es-419 and es-US on Play.
 const _es = PaywallCopy(
@@ -333,10 +367,33 @@ const _es = PaywallCopy(
   seePremium: 'Ver Premium',
   more: 'Más',
   close: 'Cerrar',
+  gateTitle: 'Pide ayuda a un adulto',
+  gateText: 'Adultos: escriban este número con cifras para seguir.',
+  gateWrong: 'No es ese. Aquí tienes otro número.',
+  gateGo: 'Seguir',
+  gateDelete: 'Borrar la última cifra',
+  gateNothingTyped: 'Aún no has escrito nada',
+  gateTyped: _esTyped,
+  inWords: _esInWords,
 );
 String _esIsPremium(String f) => '$f con Premium';
 String _esTrialLeft(int d) =>
     'Premium gratis por $d ${d == 1 ? 'día' : 'días'} más';
+String _esTyped(String d) => 'Escrito: $d';
+String _esInWords(int n) => n < 30
+    ? const [
+        'veintiuno',
+        'veintidós',
+        'veintitrés',
+        'veinticuatro',
+        'veinticinco',
+        'veintiséis',
+        'veintisiete',
+        'veintiocho',
+        'veintinueve',
+      ][n - 21]
+    : '${const ['treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'][n ~/ 10 - 3]} y '
+          '${const ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'][n % 10 - 1]}';
 
 const _pt = PaywallCopy(
   locale: Locale('pt', 'BR'),
@@ -424,10 +481,22 @@ const _pt = PaywallCopy(
   seePremium: 'Ver Premium',
   more: 'Mais',
   close: 'Fechar',
+  gateTitle: 'Peça a um adulto',
+  gateText: 'Adultos: digitem este número em algarismos para continuar.',
+  gateWrong: 'Não é esse. Aqui está outro número.',
+  gateGo: 'Seguir',
+  gateDelete: 'Apagar o último algarismo',
+  gateNothingTyped: 'Nada digitado ainda',
+  gateTyped: _ptTyped,
+  inWords: _ptInWords,
 );
 String _ptIsPremium(String f) => '$f com o Premium';
 String _ptTrialLeft(int d) =>
     'Premium grátis por mais $d ${d == 1 ? 'dia' : 'dias'}';
+String _ptTyped(String d) => 'Digitado: $d';
+String _ptInWords(int n) =>
+    '${const ['vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'][n ~/ 10 - 2]} e '
+    '${const ['um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'][n % 10 - 1]}';
 
 const _de = PaywallCopy(
   locale: Locale('de'),
@@ -518,10 +587,22 @@ const _de = PaywallCopy(
   seePremium: 'Premium ansehen',
   more: 'Mehr',
   close: 'Schließen',
+  gateTitle: 'Frag einen Erwachsenen',
+  gateText: 'Für Erwachsene: Gib diese Zahl in Ziffern ein.',
+  gateWrong: 'Das stimmt nicht. Hier ist eine neue Zahl.',
+  gateGo: 'Weiter',
+  gateDelete: 'Letzte Ziffer löschen',
+  gateNothingTyped: 'Noch nichts eingegeben',
+  gateTyped: _deTyped,
+  inWords: _deInWords,
 );
 String _deIsPremium(String f) => '$f mit Premium';
 String _deTrialLeft(int d) =>
     'Premium noch $d ${d == 1 ? 'Tag' : 'Tage'} gratis';
+String _deTyped(String d) => 'Eingegeben: $d';
+String _deInWords(int n) =>
+    '${const ['ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'][n % 10 - 1]}und'
+    '${const ['zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'][n ~/ 10 - 2]}';
 
 const _fr = PaywallCopy(
   locale: Locale('fr'),
@@ -612,10 +693,60 @@ const _fr = PaywallCopy(
   seePremium: 'Voir Premium',
   more: 'Plus',
   close: 'Fermer',
+  gateTitle: 'Demande à un adulte',
+  gateText:
+      'Pour les adultes\u00a0: tape ce nombre en chiffres pour continuer.',
+  gateWrong: "Ce n'est pas ça. Voici un autre nombre.",
+  gateGo: 'Valider',
+  gateDelete: 'Effacer le dernier chiffre',
+  gateNothingTyped: "Rien de saisi pour l'instant",
+  gateTyped: _frTyped,
+  inWords: _frInWords,
 );
 String _frIsPremium(String f) => '$f avec Premium';
 String _frTrialLeft(int d) =>
     'Premium gratuit encore $d ${d == 1 ? 'jour' : 'jours'}';
+String _frTyped(String d) => 'Saisi\u00a0: $d';
+
+/// 71 to 79 and 91 to 99 count on from sixty and eighty; "et" joins 21 to 71.
+String _frInWords(int n) {
+  final ten = n ~/ 10;
+  final teens = ten == 7 || ten == 9;
+  final one = (teens
+      ? const [
+          'onze',
+          'douze',
+          'treize',
+          'quatorze',
+          'quinze',
+          'seize',
+          'dix-sept',
+          'dix-huit',
+          'dix-neuf',
+        ]
+      : const [
+          'un',
+          'deux',
+          'trois',
+          'quatre',
+          'cinq',
+          'six',
+          'sept',
+          'huit',
+          'neuf',
+        ])[n % 10 - 1];
+  final tens = const [
+    'vingt',
+    'trente',
+    'quarante',
+    'cinquante',
+    'soixante',
+    'soixante',
+    'quatre-vingt',
+    'quatre-vingt',
+  ][ten - 2];
+  return n % 10 == 1 && ten < 8 ? '$tens et $one' : '$tens-$one';
+}
 
 const _ja = PaywallCopy(
   locale: Locale('ja'),
@@ -670,9 +801,20 @@ const _ja = PaywallCopy(
   seePremium: 'Premiumを見る',
   more: 'その他',
   close: '閉じる',
+  gateTitle: 'おうちの人にきいてね',
+  gateText: '保護者の方へ：この数を数字で入力してください。',
+  gateWrong: '数が違います。新しい数を入力してください。',
+  gateGo: '進む',
+  gateDelete: '最後の数字を消す',
+  gateNothingTyped: 'まだ入力されていません',
+  gateTyped: _jaTyped,
+  inWords: _jaInWords,
 );
 String _jaIsPremium(String f) => '$fはPremiumの機能です';
 String _jaTrialLeft(int d) => 'Premium無料期間：あと$d日';
+String _jaTyped(String d) => '入力：$d';
+String _jaInWords(int n) =>
+    '${'二三四五六七八九'[n ~/ 10 - 2]}十${'一二三四五六七八九'[n % 10 - 1]}';
 
 const _ko = PaywallCopy(
   locale: Locale('ko'),
@@ -728,6 +870,17 @@ const _ko = PaywallCopy(
   seePremium: 'Premium 보기',
   more: '더보기',
   close: '닫기',
+  gateTitle: '어른에게 물어보세요',
+  gateText: '보호자께: 계속하려면 이 수를 숫자로 입력해 주세요.',
+  gateWrong: '맞지 않아요. 새로운 수를 입력해 주세요.',
+  gateGo: '계속',
+  gateDelete: '마지막 숫자 지우기',
+  gateNothingTyped: '아직 입력하지 않았어요',
+  gateTyped: _koTyped,
+  inWords: _koInWords,
 );
 String _koIsPremium(String f) => '$f: Premium 기능';
 String _koTrialLeft(int d) => 'Premium 무료 $d일 남음';
+String _koTyped(String d) => '입력: $d';
+String _koInWords(int n) =>
+    '${'이삼사오육칠팔구'[n ~/ 10 - 2]}십${'일이삼사오육칠팔구'[n % 10 - 1]}';

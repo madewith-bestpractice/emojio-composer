@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_purchases.dart';
+import 'support/grown_up.dart';
 
 void main() {
   late int closes;
@@ -72,6 +73,7 @@ void main() {
     await open(tester, p);
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(p.buys, 1);
     expect(p.unlocked, isTrue);
     expect(closes, 1);
@@ -82,6 +84,7 @@ void main() {
     await open(tester, p);
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(text('Get Premium'), findsNothing);
     p.hang!.complete();
@@ -94,6 +97,7 @@ void main() {
     await open(tester, p);
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(text("didn't go through"), findsNothing);
     expect(closes, 0);
     expect(text('Get Premium'), findsOneWidget);
@@ -103,6 +107,7 @@ void main() {
     await open(tester, FakePurchaseManager(buyOutcome: BuyOutcome.fail));
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(text("That didn't go through"), findsOneWidget);
     expect(text('store said no'), findsOneWidget, reason: 'debug-only detail');
   });
@@ -114,6 +119,7 @@ void main() {
     await open(tester, p);
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(text('Waiting for approval'), findsOneWidget);
     expect(closes, 0);
     p.grant();
@@ -190,6 +196,7 @@ void main() {
     await open(tester, p);
     await tester.tap(text('Get Premium'));
     await tester.pump();
+    await passGrownUpCheck(tester);
     expect(selectable('Your payment went through'), findsOneWidget);
     expect(text('Get Premium'), findsNothing, reason: 'never sold twice');
     expect(find.text('RESTORE PURCHASE'), findsOneWidget);
